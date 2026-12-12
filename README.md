@@ -25,7 +25,7 @@
 
 > 校验下载是否完整：仓库与 Release 均提供 `NoNo哥♥一二姐.exe.sha256`（Release 附件名同样会显示为 `NoNo.exe.sha256`）。可在 PowerShell 执行
 > `Get-FileHash "NoNo哥♥一二姐.exe" -Algorithm SHA256` 后对照。
-> 当前值：`44efb2062887776b08727bec60eb57d96a57096f244f8f6f40cd3b7553ea61dd`
+> 当前值：`c10b82521dbf8fea889e12e6c8ec429af25a7d6c5843f1942220b4da1aacd30d`
 
 ---
 
