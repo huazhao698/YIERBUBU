@@ -1,6 +1,6 @@
 # NoNo哥♥一二姐桌面宠物
 
-![NoNo哥♥一二姐桌面宠物](assets/banner.png)
+![NoNo哥♥一二姐桌面宠物](assets/banner.png?v=20261213)
 
 > 可爱的桌面小宠物，陪你工作，也陪你发呆。  
 > 公开分享版简称 **YB**，可执行文件名为 **`YIERBUBU.exe`**。
