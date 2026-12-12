@@ -1,0 +1,18 @@
+{
+  "id": 479546836,
+  "tag": "v1.14.2",
+  "assets": [
+    {
+      "name": "NoNo.exe",
+      "size": 121554263,
+      "digest": "sha256:c10b82521dbf8fea889e12e6c8ec429af25a7d6c5843f1942220b4da1aacd30d",
+      "updated_at": "2026-12-12T15:07:18Z"
+    },
+    {
+      "name": "NoNo.exe.sha256",
+      "size": 90,
+      "digest": "sha256:2f599acc58d43e46ecd016e255670ab98454de9f74491dcb46c0e43e2bda728b",
+      "updated_at": "2026-12-12T15:07:14Z"
+    }
+  ]
+}
