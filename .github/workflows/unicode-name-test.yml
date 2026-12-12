@@ -1,0 +1,43 @@
+name: Test Unicode Asset Name
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unicode-name-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Upload checksum with exact name
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary @"NoNo哥♥一二姐.exe.sha256" \
+            "https://uploads.github.com/repos/huazhao698/YIERBUBU/releases/479546836/assets?name=NoNo%E5%93%A5%E2%99%A5%E4%B8%80%E4%BA%8C%E5%A7%90.exe.sha256" \
+            -o unicode-result.json
+          python - <<'PY'
+          import json
+          d = json.load(open('unicode-result.json', encoding='utf-8'))
+          out = {'name': d.get('name'), 'size': d.get('size'), 'message': d.get('message'), 'errors': d.get('errors')}
+          with open('unicode-result.txt', 'w', encoding='utf-8') as f:
+              json.dump(out, f, ensure_ascii=False, indent=2)
+          print(json.dumps(out, ensure_ascii=False))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add unicode-result.txt
+          git commit -m 'ci: record unicode asset test' || true
+          git push
