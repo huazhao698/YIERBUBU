@@ -1,0 +1,12 @@
+{
+  "name": null,
+  "size": null,
+  "message": "Validation Failed",
+  "errors": [
+    {
+      "resource": "ReleaseAsset",
+      "code": "already_exists",
+      "field": "name"
+    }
+  ]
+}
