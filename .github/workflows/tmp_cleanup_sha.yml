@@ -1,0 +1,31 @@
+name: Remove legacy sha256 release assets
+
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp_cleanup_sha.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete sha256 assets from all releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release list --repo "${{ github.repository }}" --limit 100 --json tagName --jq '.[].tagName' > /tmp/tags.txt
+          while IFS= read -r tag; do
+            [ -z "$tag" ] && continue
+            gh release view "$tag" --repo "${{ github.repository }}" --json assets \
+              --jq '.assets[] | select(.name | endswith(".sha256")) | .id' > /tmp/ids.txt
+            while IFS= read -r id; do
+              [ -z "$id" ] && continue
+              echo "delete $tag asset $id"
+              gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$id"
+            done < /tmp/ids.txt
+          done < /tmp/tags.txt
