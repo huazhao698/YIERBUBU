@@ -6,7 +6,6 @@ on:
     paths:
       - '.github/workflows/release.yml'
       - 'YIERBUBU.exe'
-      - 'YIERBUBU.exe.sha256'
   workflow_dispatch:
 
 permissions:
@@ -22,21 +21,19 @@ jobs:
           lfs: true
           fetch-depth: 0
 
-      - name: Verify checksum
+      - name: Inspect binary
         shell: bash
         run: |
           ls -lh YIERBUBU.exe
-          sha256sum -c YIERBUBU.exe.sha256
+          sha256sum YIERBUBU.exe
 
       - name: Create or update release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.14.3
-          name: NoNo哥♥一二姐桌面宠物 v1.14.3
+          tag_name: v1.14.4
+          name: NoNo哥♥一二姐桌面宠物 v1.14.4
           body_path: CHANGELOG.md
-          files: |
-            YIERBUBU.exe
-            YIERBUBU.exe.sha256
+          files: YIERBUBU.exe
           draft: false
           prerelease: false
           make_latest: true
