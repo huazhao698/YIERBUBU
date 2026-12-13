@@ -1,12 +1,12 @@
 name: Publish YB Release
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/release.yml'
-      - 'YIERBUBU.exe'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: '发布标签，例如 v1.16.0'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -30,10 +30,10 @@ jobs:
       - name: Create or update release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.15.1
-          name: NoNo哥♥一二姐桌面宠物 v1.15.1
+          tag_name: ${{ inputs.tag }}
+          name: NoNo哥♥一二姐桌面宠物 ${{ inputs.tag }}
           body: |
-            NoNo哥♥一二姐桌面宠物 YB 公开分享版 v1.15.1。
+            NoNo哥♥一二姐桌面宠物 YB 公开分享版 ${{ inputs.tag }}。
 
             本次只提供 Windows x64 单文件程序 `YIERBUBU.exe`。
             使用说明、系统要求与快捷键见仓库 README。
@@ -53,7 +53,7 @@ jobs:
           # 按创建时间倒序，保留最新两个 Release，其余 Release 连附件一起删除。
           # 只删 Release，不删 git tag，源码历史仍可追溯。
           old_tags=$(gh release list --limit 100 --json tagName,createdAt \
-            --jq 'sort_by(.createdAt) | reverse | .[2:] | .[].tagName')
+            --jq 'sort_by(.createdAt) | reverse | .[2:] | [].tagName')
           if [ -z "$old_tags" ]; then
             echo "No older releases to delete."
             exit 0
