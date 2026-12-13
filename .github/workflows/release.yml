@@ -30,12 +30,36 @@ jobs:
       - name: Create or update release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.14.4
-          name: NoNo哥♥一二姐桌面宠物 v1.14.4
-          body_path: CHANGELOG.md
+          tag_name: v1.15.0
+          name: NoNo哥♥一二姐桌面宠物 v1.15.0
+          body: |
+            NoNo哥♥一二姐桌面宠物 YB 公开分享版 v1.15.0。
+
+            本次只提供 Windows x64 单文件程序 `YIERBUBU.exe`。
+            使用说明、系统要求与快捷键见仓库 README。
           files: YIERBUBU.exe
           draft: false
           prerelease: false
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Keep only latest two releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # 按创建时间倒序，保留最新两个 Release，其余 Release 连附件一起删除。
+          # 只删 Release，不删 git tag，源码历史仍可追溯。
+          old_tags=$(gh release list --limit 100 --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[2:] | .[].tagName')
+          if [ -z "$old_tags" ]; then
+            echo "No older releases to delete."
+            exit 0
+          fi
+          while IFS= read -r tag; do
+            [ -z "$tag" ] && continue
+            echo "Deleting old release: $tag"
+            gh release delete "$tag" --yes
+          done <<< "$old_tags"
