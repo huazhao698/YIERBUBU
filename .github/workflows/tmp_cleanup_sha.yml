@@ -16,16 +16,34 @@ jobs:
       - name: Delete sha256 assets from all releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
-          set -euo pipefail
-          gh release list --repo "${{ github.repository }}" --limit 100 --json tagName --jq '.[].tagName' > /tmp/tags.txt
-          while IFS= read -r tag; do
-            [ -z "$tag" ] && continue
-            gh release view "$tag" --repo "${{ github.repository }}" --json assets \
-              --jq '.assets[] | select(.name | endswith(".sha256")) | .id' > /tmp/ids.txt
-            while IFS= read -r id; do
-              [ -z "$id" ] && continue
-              echo "delete $tag asset $id"
-              gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$id"
-            done < /tmp/ids.txt
-          done < /tmp/tags.txt
+          python3 - <<'PY'
+          import json, os, urllib.request
+
+          repo = os.environ["REPO"]
+          token = os.environ["GH_TOKEN"]
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "yb-cleanup",
+          }
+
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/releases?per_page=100",
+              headers=headers,
+          )
+          releases = json.load(urllib.request.urlopen(req))
+          for rel in releases:
+              for asset in rel.get("assets", []):
+                  if not asset["name"].endswith(".sha256"):
+                      continue
+                  print("delete", rel["tag_name"], asset["name"], asset["id"])
+                  req = urllib.request.Request(
+                      f"https://api.github.com/repos/{repo}/releases/assets/{asset['id']}",
+                      method="DELETE",
+                      headers=headers,
+                  )
+                  urllib.request.urlopen(req)
+          print("done")
+          PY
