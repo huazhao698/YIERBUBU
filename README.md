@@ -8,7 +8,7 @@
 
 公开分享版简称 **YB**，双击 `YIERBUBU.exe` 就能用，不需要安装 Python；运行资源已内置，首次启动会自动生成可编辑素材库。
 
-当前版本：**v1.18.0** · 最后更新：2026-12-14
+当前版本：**v1.19.0** · 最后更新：2026-12-15
 
 ### [⬇️ 下载最新版 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
