@@ -129,7 +129,7 @@
 
 换素材：把文件放进对应分类，打开 **设置 → 外观 → 形象选择**，点 **「打开素材库文件夹」** 可直接进入目录，点 **「刷新素材库」** 会清空形象缓存并重新扫描，不用重启。也可以直接在桌宠上 **右键 → 🎨 素材库**，选「打开素材库文件夹」或「刷新素材库」。目录里的 `使用说明.txt` 也写了同样的规则。
 
-> 只从 [Releases](https://github.com/huazhao698/YIERBUBU/releases/latest) 下载 `YIERBUBU.exe`。公开仓库根目录的同名文件是 Git LFS 指针，不是可执行程序。
+> 推荐从 [Releases](https://github.com/huazhao698/YIERBUBU/releases/latest) 下载 `YIERBUBU.exe`；仓库根目录也已同步同一热修包。若下载到约 134 B 的文件，说明拿到的是 Git LFS 指针，请改用 Releases 附件。
 
 ### 更新方式
 
