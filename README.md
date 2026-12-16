@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1220" alt="NoNo哥♥一二姐桌面宠物 v1.22.0" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1221" alt="NoNo哥♥一二姐桌面宠物 v1.22.1" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
-**可爱的桌面小宠物，陪你工作，也陪你发呆。**
+**一只真的会坐在桌面上，陪你工作、陪你发呆的小宠物。**
 
 公开分享版简称 **YB**，双击 `YIERBUBU.exe` 就能用，不需要安装 Python。
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-当前版本 **v1.22.0** · 2026-12-16
+当前版本 **v1.22.1** · 2026-12-16
 
 ### [⬇ 下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -39,36 +39,38 @@
 
 两只可以一起出现，也可以只留一只陪你。它们会待机、走动、打瞌睡、换形象，也会在你敲键盘、点鼠标时给出回应。
 
+不是一张会动的贴图，而是一个会记得你、会看你在做什么、也会偶尔闹点小情绪的桌面小伙伴。
+
 ---
 
-## ✨ v1.22.0 新变化
+## 🏠 它真的住在桌面上
 
 <table>
 <tr>
-<td width="50%">
-<h3>🌷 只留下花朝的赞赏码</h3>
-赞赏页改成一张完整的草地野餐插画，配一句谢谢。没有外部跳转，也没有额外二维码。
+<td width="50%" valign="top">
+<h3>🖐 会回应你</h3>
+摸头、揉头、捏脸、戳肚子、抱抱、摇晃，都有连续动作和各自的反应。手放上去，它会先看你一眼，再决定是享受还是躲开。
 </td>
-<td width="50%">
-<h3>🧹 关于页更清爽</h3>
-删除多余的支持入口，只保留「查看赞赏码」；右键菜单同步改成「🌷 花朝赞赏码」。
+<td width="50%" valign="top">
+<h3>👀 会看你工作</h3>
+你敲键盘、点鼠标、切换窗口，它会抬头、转头或凑近看。键鼠舞台开启后，按键和点击还会在舞台上同步演出。
 </td>
 </tr>
 <tr>
-<td>
-<h3>🎨 README 图片优先</h3>
-首屏、角色卡、日常插画和赞赏区重新排版，留白更多，手机上也顺着看完。
+<td valign="top">
+<h3>🌿 会自己过日子</h3>
+空闲时喝奶茶、揉脸、伸懒腰、摸鱼、打瞌睡；深夜会自动进入低打扰状态，不打扰你休息。
 </td>
-<td>
-<h3>💗 一句谢谢</h3>
-谢谢你喜欢一二和布布。愿这份小小的陪伴，久一点。
+<td valign="top">
+<h3>💬 会和你说话</h3>
+和一二单聊、和布布单聊，或者让两只一起群聊接话。可以自定义称呼，也能记住你们聊过的事。
 </td>
 </tr>
 </table>
 
 ---
 
-## 💗 它能在桌面上做什么
+## ✨ 桌面上能做什么
 
 <table>
 <tr>
@@ -88,17 +90,27 @@
 </td>
 <td>
 <h3>💬 AI 聊天</h3>
-和一二或布布单聊，也可以让两只一起群聊接话。支持自定义称呼、长期记忆和知识库。
+支持单聊和双人群聊、角色扮演、自定义称呼、长期记忆与知识库。API Key 只保存在本机。
 </td>
 </tr>
 <tr>
 <td>
 <h3>🌿 生态待机</h3>
-空闲时喝奶茶、揉脸、伸懒腰、摸鱼、打瞌睡；深夜会自动进入低打扰状态。
+喝奶茶、揉脸、伸懒腰、摸鱼、打瞌睡，配合工作、午休和深夜自动切换状态。
 </td>
 <td>
-<h3>🔌 实用插件</h3>
-天气、日程、提醒、农历、热搜、点歌、塔罗、星座等 17 个插件，可在设置页开关和体检接口。
+<h3>🔌 插件与小游戏</h3>
+天气、日程、提醒、农历、热搜、点歌、塔罗、星座等实用插件；还有台球、猜拳、猜数字可以玩。
+</td>
+</tr>
+<tr>
+<td>
+<h3>🎨 主题与形象</h3>
+多套界面主题实时切换，不用重启；表情包和场景插画也可以自己往素材库里放。
+</td>
+<td>
+<h3>🪟 桌面细节</h3>
+支持置顶、窗口穿透、位置锁定、隐藏到托盘；主窗口和舞台会记住上次的位置。
 </td>
 </tr>
 </table>
@@ -122,32 +134,12 @@
 
 ---
 
-## 🌷 花朝 的赞赏码
-
-<p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png?v=1220" width="380" alt="🌷 花朝 的赞赏码">
-</p>
-
-<p align="center">
-<b>🌷 花朝 的赞赏码</b><br>
-<sub>谢谢你喜欢一二和布布。愿这份小小的陪伴，久一点。</sub>
-</p>
-
-<p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/appreciate_demo.png?v=1220" width="330" alt="桌宠内花朝赞赏码界面"><br>
-<sub>桌宠内「🌷 花朝 的赞赏码」实际界面</sub>
-</p>
-
-<sub>右键菜单 →「🌷 花朝赞赏码」，或关于页 →「查看赞赏码」，都能打开这张图。</sub>
-
----
-
 ## 📥 下载与安装
 
 | 项目 | 说明 |
 |---|---|
 | 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| 当前版本 | v1.22.0 |
+| 当前版本 | v1.22.1 |
 | 系统 | Windows 10 / 11（64 位） |
 | 安装 | 无需安装，双击运行 |
 | 数据位置 | `%APPDATA%\NoNoYier`，素材与配置都可直接编辑 |
@@ -196,9 +188,6 @@
 **舞台右键没反应？**  
 确认没有开「窗口穿透」。穿透开启时鼠标事件会直接落到下层窗口，在设置页或菜单里关闭即可。
 
-**赞赏码在哪里？**  
-右键菜单 →「🌷 花朝赞赏码」，或关于页 →「查看赞赏码」。
-
 **皮肤切换后没变化？**  
 v1.21.8 起已支持实时换肤；如果仍看到旧颜色，关闭设置页再打开一次，或检查是否被旧版本进程占用。
 
@@ -207,11 +196,11 @@ v1.21.8 起已支持实时换肤；如果仍看到旧颜色，关闭设置页再
 
 ---
 
-## 写在最后：谢谢你看到这里
+## 写在最后：陪你久一点
 
 做这只桌宠的初衷很简单：让一二和布布不只停在表情包里，而是真的坐在桌面上，陪你敲键盘、陪你加班、陪你说说话。
 
-如果它们陪你度过了一些时刻，收下这张 🌷 花朝 的赞赏码就好；不方便也没关系，一二和布布还是会每天坐在桌面上。
+如果它们陪你度过了一些时刻，那就很好。愿你忙的时候有人陪，累的时候有个小小的身影在屏幕角落等你。
 
 <div align="center">
 
@@ -222,3 +211,16 @@ v1.21.8 起已支持实时换肤；如果仍看到旧颜色，关闭设置页再
 <sub>由花朝制作 · 角色版权归原创作者黄小B所有</sub>
 
 </div>
+
+---
+
+## 🌷 花朝 的赞赏码
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png?v=1221" width="300" alt="🌷 花朝 的赞赏码">
+</p>
+
+<p align="center">
+<b>🌷 花朝 的赞赏码</b><br>
+<sub>如果愿意，可以收下这张图；不方便也没关系，一二和布布还是会每天坐在桌面上。</sub>
+</p>
