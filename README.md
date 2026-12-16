@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png" alt="NoNo哥♥一二姐桌面宠物 v1.22.0" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1220" alt="NoNo哥♥一二姐桌面宠物 v1.22.0" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
@@ -125,7 +125,7 @@
 ## 🌷 花朝 的赞赏码
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png" width="380" alt="🌷 花朝 的赞赏码">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png?v=1220" width="380" alt="🌷 花朝 的赞赏码">
 </p>
 
 <p align="center">
@@ -134,7 +134,7 @@
 </p>
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/appreciate_demo.png" width="330" alt="桌宠内花朝赞赏码界面"><br>
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/appreciate_demo.png?v=1220" width="330" alt="桌宠内花朝赞赏码界面"><br>
 <sub>桌宠内「🌷 花朝 的赞赏码」实际界面</sub>
 </p>
 
