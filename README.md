@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png" alt="NoNo哥♥一二姐桌面宠物 v1.21.9" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png" alt="NoNo哥♥一二姐桌面宠物 v1.22.0" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
@@ -10,9 +10,9 @@
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-当前版本 **v1.21.9** · 2026-12-16
+当前版本 **v1.22.0** · 2026-12-16
 
-### [⬇ 下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest) &nbsp;·&nbsp; [💝 赞赏支持](https://afdian.com/a/huazhao) &nbsp;·&nbsp; [☕ 爱发电](https://afdian.com/a/huazhao)
+### [⬇ 下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
 </div>
 
@@ -41,17 +41,27 @@
 
 ---
 
-## ✨ v1.21.9 新变化
+## ✨ v1.22.0 新变化
 
 <table>
 <tr>
 <td width="50%">
-<h3>💝 桌宠里也能赞赏了</h3>
-右键菜单和关于页都新增「赞赏支持」。点开是花朝的赞赏卡，以及可直接扫码的爱发电二维码，微信 / 支付宝都能扫。
+<h3>🌷 只留下花朝的赞赏码</h3>
+赞赏页改成一张完整的草地野餐插画，配一句谢谢。没有二维码跳转，也没有外部链接。
 </td>
 <td width="50%">
-<h3>🎨 README 重新排版</h3>
-首屏、角色卡、功能分区和赞赏区重新设计，图片优先、文字收紧，手机上也能顺着看完。
+<h3>🧹 关于页更清爽</h3>
+删除多余的支持入口，只保留「查看赞赏码」；右键菜单同步改成「🌷 花朝赞赏码」。
+</td>
+</tr>
+<tr>
+<td>
+<h3>🎨 README 图片优先</h3>
+首屏、角色卡、日常插画和赞赏区重新排版，留白更多，手机上也顺着看完。
+</td>
+<td>
+<h3>💗 一句谢谢</h3>
+谢谢你喜欢一二和布布。愿这份小小的陪伴，久一点。
 </td>
 </tr>
 </table>
@@ -112,31 +122,23 @@
 
 ---
 
-## 赞赏支持
-
-<table>
-<tr>
-<td width="50%" align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png" width="320" alt="花朝的赞赏卡"><br>
-<sub>花朝 的赞赏卡 · 感谢每一份心意</sub>
-</td>
-<td width="50%" align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_qr.png" width="190" alt="爱发电赞赏二维码"><br>
-<b>扫码前往爱发电</b><br>
-<sub>微信 / 支付宝 扫码，打开花朝的赞助页</sub><br>
-<a href="https://afdian.com/a/huazhao">afdian.com/a/huazhao</a>
-</td>
-</tr>
-</table>
-
-如果一二和布布陪你度过了一些时刻，欢迎扫码赞赏，金额随意。每一份心意都会变成下一次更新的动力。
+## 🌷 花朝 的赞赏码
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/appreciate_demo.png" width="340" alt="桌宠内赞赏支持界面"><br>
-<sub>桌宠内「赞赏支持」实际界面</sub>
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png" width="380" alt="🌷 花朝 的赞赏码">
 </p>
 
-<sub>桌宠内右键菜单 →「赞赏支持」，或关于页 →「扫码赞赏」，都能直接打开赞赏卡和爱发电二维码。</sub>
+<p align="center">
+<b>🌷 花朝 的赞赏码</b><br>
+<sub>谢谢你喜欢一二和布布。愿这份小小的陪伴，久一点。</sub>
+</p>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/appreciate_demo.png" width="330" alt="桌宠内花朝赞赏码界面"><br>
+<sub>桌宠内「🌷 花朝 的赞赏码」实际界面</sub>
+</p>
+
+<sub>右键菜单 →「🌷 花朝赞赏码」，或关于页 →「查看赞赏码」，都能打开这张图。</sub>
 
 ---
 
@@ -145,7 +147,7 @@
 | 项目 | 说明 |
 |---|---|
 | 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| 当前版本 | v1.21.9 |
+| 当前版本 | v1.22.0 |
 | 系统 | Windows 10 / 11（64 位） |
 | 安装 | 无需安装，双击运行 |
 | 数据位置 | `%APPDATA%\NoNoYier`，素材与配置都可直接编辑 |
@@ -194,6 +196,9 @@
 **舞台右键没反应？**  
 确认没有开「窗口穿透」。穿透开启时鼠标事件会直接落到下层窗口，在设置页或菜单里关闭即可。
 
+**赞赏码在哪里？**  
+右键菜单 →「🌷 花朝赞赏码」，或关于页 →「查看赞赏码」。
+
 **皮肤切换后没变化？**  
 v1.21.8 起已支持实时换肤；如果仍看到旧颜色，关闭设置页再打开一次，或检查是否被旧版本进程占用。
 
@@ -202,11 +207,11 @@ v1.21.8 起已支持实时换肤；如果仍看到旧颜色，关闭设置页再
 
 ---
 
-## 写在最后：为爱发电
+## 写在最后：谢谢你看到这里
 
 做这只桌宠的初衷很简单：让一二和布布不只停在表情包里，而是真的坐在桌面上，陪你敲键盘、陪你加班、陪你说说话。
 
-如果你也喜欢它们，欢迎扫码赞赏，或到 [爱发电](https://afdian.com/a/huazhao) 请花朝喝杯咖啡。你的每一次支持，都会变成下一次更新的动力。
+如果它们陪你度过了一些时刻，收下这张 🌷 花朝 的赞赏码就好；不方便也没关系，一二和布布还是会每天坐在桌面上。
 
 <div align="center">
 
