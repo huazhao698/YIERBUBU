@@ -108,7 +108,7 @@ v1.21.8 起已支持实时换肤；如果仍看到旧颜色，关闭设置页再
 
 <p align="center">
   <a href="https://afdian.com/a/huazhao">
-    <img src="https://img.shields.io/badge/❤%20赞助%20NoNo哥♥一二姐桌面宠物更新-afdian.com%2Fa%2Fhuazhao-C2667F?style=for-the-badge" alt="爱发电">
+    <img src="https://img.shields.io/badge/Sponsor%20on-Afdian-C2667F?style=for-the-badge" alt="爱发电">
   </a>
 </p>
 
