@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1230" alt="NoNo哥♥一二姐桌面宠物 v1.23.0" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1231" alt="NoNo哥♥一二姐桌面宠物 v1.23.1" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
@@ -10,7 +10,7 @@
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-当前版本 **v1.23.0** · 2026-12-17
+当前版本 **v1.23.1** · 2026-12-17
 
 ### [⬇ 下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -139,7 +139,7 @@
 | 项目 | 说明 |
 |---|---|
 | 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| 当前版本 | v1.23.0 |
+| 当前版本 | v1.23.1 |
 | 系统 | Windows 10 / 11（64 位） |
 | 安装 | 无需安装，双击运行 |
 | 数据位置 | `%APPDATA%\NoNoYier`，素材与配置都可直接编辑 |
@@ -248,10 +248,11 @@ v1.21.8 起已支持实时换肤；如果仍看到旧颜色，关闭设置页再
 ## 🌷 花朝 的赞赏码
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png?v=1230" width="300" alt="🌷 花朝 的赞赏码">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png?v=1231" width="300" alt="🌷 花朝 的赞赏码">
 </p>
 
 <p align="center">
 <b>🌷 花朝 的赞赏码</b><br>
 <sub>如果愿意，可以收下这张图；不方便也没关系，一二和布布还是会每天坐在桌面上。</sub>
 </p>
+
