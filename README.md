@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1222" alt="NoNo哥♥一二姐桌面宠物 v1.22.2" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1230" alt="NoNo哥♥一二姐桌面宠物 v1.23.0" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
@@ -10,7 +10,7 @@
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-当前版本 **v1.22.2** · 2026-12-16
+当前版本 **v1.23.0** · 2026-12-17
 
 ### [⬇ 下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -139,7 +139,7 @@
 | 项目 | 说明 |
 |---|---|
 | 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| 当前版本 | v1.22.2 |
+| 当前版本 | v1.23.0 |
 | 系统 | Windows 10 / 11（64 位） |
 | 安装 | 无需安装，双击运行 |
 | 数据位置 | `%APPDATA%\NoNoYier`，素材与配置都可直接编辑 |
@@ -168,6 +168,37 @@
 - 舞台去掉了会吞掉鼠标事件的系统拖拽区，右键菜单、摸头、捏脸、拖动键盘都能正常触发。
 - 舞台关闭或退出时保存坐标，下次启动回到上次的位置。
 - 菜单、设置页和经典设置页共用当前皮肤主题，切换后实时生效。
+
+---
+
+## 🎹 键鼠也能换装
+
+桌面上这套键盘和鼠标不是摆设，也不是只有一种颜色。经典桌宠和键鼠舞台分开设置，想要哪边回应就开哪边，不会两边一起抢戏。
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<h3>🫧 八套键盘</h3>
+奶油机械、冰晶侧透、霓虹粉紫、霓虹青蓝、樱花果冻、暗夜金属、复古灰白、极简纯白。霓虹与冰晶会透出底色，不再是整块深色。
+</td>
+<td width="50%" valign="top">
+<h3>🖱 鼠标也能挑</h3>
+标准、紧凑、人体工学、猫耳四种外形；磨砂、冰透、霓虹、果冻、金属五种表面，再配九种主色，和桌面主题一起换。
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>⌨ 经典桌宠</h3>
+小尺寸时自动浮出完整键盘，双爪跟着按键落下；滚轮有方向刻度，透明度与光效都能单独调。
+</td>
+<td valign="top">
+<h3>🌌 键鼠舞台</h3>
+键盘带底板投影和键帽高光，鼠标滚轮会给出方向反馈；舞台设置里可以直接切换键帽样式、鼠标表面和色调。
+</td>
+</tr>
+</table>
+
+设置页 → 互动 →「键鼠响应」里可选 **经典桌宠 / 键鼠舞台 / 关闭**，两种模式互斥；右键菜单和托盘也能单独开关经典键鼠。
 
 ---
 
@@ -217,7 +248,7 @@ v1.21.8 起已支持实时换肤；如果仍看到旧颜色，关闭设置页再
 ## 🌷 花朝 的赞赏码
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png?v=1222" width="300" alt="🌷 花朝 的赞赏码">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png?v=1230" width="300" alt="🌷 花朝 的赞赏码">
 </p>
 
 <p align="center">
