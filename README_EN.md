@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · **English**
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1231" alt="NoNo & Yier Desktop Pet v1.23.1" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1250" alt="NoNo & Yier Desktop Pet v1.25.0" width="100%">
 
 <h1>NoNo ♥ Yier Desktop Pet</h1>
 
@@ -13,7 +13,7 @@ Yier and Bubu will nuzzle your mouse, type along with your keyboard, and quietly
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-Current version **v1.23.1** · Dec 17, 2026
+Current version **v1.25.0** · Dec 18, 2026
 
 ### [⬇ Download YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -110,13 +110,13 @@ Yier and Bubu each have their own look, voice, and moves. Show both together or 
 </td>
 <td width="50%" valign="top">
 <h3>🖐 Real Interaction</h3>
-Pats, ruffles, pinches, pokes, hugs, and shakes — continuous animation and dedicated lines, never a static image.
+Pats, ruffles, pinches, pokes, hugs, and shakes — continuous animation and dedicated lines. During interaction the pet switches to vector characters, and its hands follow your keys and pointer in sync.
 </td>
 </tr>
 <tr>
 <td valign="top">
 <h3>⌨️ Keyboard Stage</h3>
-Keystrokes and mouse clicks play out on a virtual stage, supporting 60 / 87 / 98 / 104 / 108 layouts, multiple keycap skins, and adjustable scale.
+Keystrokes and mouse clicks play out on a virtual stage, supporting 60 / 87 / 98 / 104 / 108 layouts, 16 keycap styles, and adjustable scale.
 </td>
 <td valign="top">
 <h3>💬 AI Chat</h3>
@@ -126,7 +126,7 @@ Solo chat, two-character group chat, role-play, custom nicknames, long-term memo
 <tr>
 <td valign="top">
 <h3>🎹 Keyboard & Mouse Makeovers</h3>
-8 keyboard styles, 4 mouse shapes, 5 finishes, and 9 color palettes. Classic desktop pet and Keyboard Stage are configured separately and never fight for input.
+Keyboard Stage offers 16 keyboard styles, 8 mouse finishes, and 14 tones; the classic desktop pet has its own 15 keyboards, 8 mouse shapes, 8 finishes, and 12 palettes. Configured separately, never fighting for input.
 </td>
 <td valign="top">
 <h3>🌿 Ambient Idle Life</h3>
@@ -136,7 +136,7 @@ Milk tea, face rubs, stretches, slacking off, and naps — with automatic modes 
 <tr>
 <td valign="top">
 <h3>🔌 Plugins & Mini Games</h3>
-Weather, schedule, reminders, lunar calendar, trending topics, music requests, tarot, horoscope, and more — plus billiards, rock-paper-scissors, and number guessing.
+Weather, schedule, reminders, lunar calendar, trending topics, music requests, tarot, horoscope, and more — plus an arcade with six mini games: billiards, rock-paper-scissors, number guessing, partner jump, expression memory, and dessert stacking, each with difficulty levels.
 </td>
 <td valign="top">
 <h3>🎨 Themes & Custom Assets</h3>
@@ -164,25 +164,36 @@ The keyboard and mouse on your desktop are not props, and they're not limited to
 <table>
 <tr>
 <td width="50%" valign="top">
-<h3>🫧 Eight Keyboards</h3>
-Cream Mechanical, Crystal Side-Transparent, Neon Pink-Purple, Neon Cyan-Blue, Sakura Jelly, Midnight Metal, Retro Gray, and Minimal White. Neon and crystal styles now let the desktop show through instead of being solid dark slabs.
+<h3>🫧 Sixteen Keyboards</h3>
+Classic Solid, Crystal Clear, Neon Side-Glow, Neon Pink-Purple, Neon Cyan-Blue, Sakura Jelly, Midnight Metal, Retro Gray, Minimal White, plus Milk Tea, Ocean Ice, Matcha Latte, Grape Soda, Strawberry Milk, Sunset Peach, and Black Gold. Neon and crystal styles let the desktop show through instead of being solid dark slabs.
 </td>
 <td width="50%" valign="top">
 <h3>🖱 Pick Your Mouse</h3>
-Four shapes — Standard, Compact, Ergonomic, and Cat Ears — five finishes (matte, frosted, neon, jelly, metal), and nine color palettes that change together with your desktop theme.
+Eight finishes — Classic Matte, Frosted Ice, Neon Glow, Jelly, Brushed Metal, Candy Gloss, Carbon Fiber, and Pearl — with fourteen tones (including "Follow Character"): Yier Pink, Bubu Mint, Milk Coffee, Caramel, Lavender, Mint Cyan, Lime, Champagne Gold, Peach Pink, Berry Red, Sakura Pink, Ocean Blue, and Matcha Green.
 </td>
 </tr>
 <tr>
 <td valign="top">
 <h3>⌨ Classic Desktop Pet</h3>
-At smaller sizes a full keyboard floats out and both paws follow your keys. The scroll wheel shows direction ticks, and opacity and glow can be tuned separately.
+Fifteen keyboards, eight mouse shapes (Standard, Compact, Ergonomic, Cat Ears, Vertical, Gamer Wide, Cute Round, Bunny Ears), eight finishes, and twelve palettes. At smaller sizes a full keyboard floats out and both paws follow your keys; the scroll wheel shows direction ticks.
 </td>
 <td valign="top">
 <h3>🌌 Keyboard Stage</h3>
-Keys get base shadows and top-edge highlights, and the mouse wheel gives direction feedback. Switch keycap styles, mouse finishes, and color tones right from the stage settings.
+Keys get base shadows and top-edge highlights, and the mouse wheel gives direction feedback. Switch among sixteen keycap styles, eight mouse finishes, and fourteen tones right from the stage settings — changes apply instantly.
 </td>
 </tr>
 </table>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_keyboards.png?v=1250" width="100%" alt="Keyboard Stage 16 keyboard styles preview">
+</p>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_finish.png?v=1250" width="72%" alt="Keyboard Stage 8 mouse finishes preview"><br>
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_tone.png?v=1250" width="78%" alt="Keyboard Stage 14 mouse tones preview">
+</p>
+
+<sub>Previews are rendered by the stage's real drawing code; in use, highlights react to your keys and clicks and colors may shift with the character.</sub>
 
 Choose **Classic / Keyboard Stage / Off** under Settings → Appearance → "Keyboard & Mouse Response". The two modes are mutually exclusive, and the classic keyboard can also be toggled separately from the right-click menu and tray.
 
@@ -210,7 +221,7 @@ Choose **Classic / Keyboard Stage / Off** under Settings → Appearance → "Key
 | Item | Details |
 |---|---|
 | Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| Current version | v1.23.1 |
+| Current version | v1.25.0 |
 | OS | Windows 10 / 11 (64-bit) |
 | Installation | None — just double-click to run |
 | Data location | `%APPDATA%\NoNoYier` — assets and config are directly editable |
@@ -247,7 +258,7 @@ Make sure "Click-through" is off. When enabled, mouse events pass straight to th
 v1.23.1 fixes the blank About page and modal lock-up. If you still hit it, end any leftover process and reopen.
 
 **Colors didn't change after switching skins?**  
-Live skin switching has been supported since v1.21.8. If you still see old colors, close and reopen settings, or check whether an older version is still running.
+Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.25.0.
 
 **Can I use my own images?**  
 Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF files into `表情包库/静态`, `表情包库/动态`, or `插画库`, then click "Refresh Asset Library".
@@ -284,7 +295,7 @@ If they've kept you company for even a few moments, that's enough. May you alway
 ## 🌷 花朝 的赞赏码 · Huazhao's Tip Jar
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png?v=1231" width="300" alt="🌷 花朝 的赞赏码">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png?v=1250" width="300" alt="🌷 花朝 的赞赏码">
 </p>
 
 <p align="center">

@@ -2,7 +2,7 @@
 
 **简体中文** · [English](README_EN.md)
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1231" alt="NoNo哥♥一二姐桌面宠物 v1.23.1" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1250" alt="NoNo哥♥一二姐桌面宠物 v1.25.0" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
@@ -13,7 +13,7 @@
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-当前版本 **v1.23.1** · 2026-12-17
+当前版本 **v1.25.0** · 2026-12-18
 
 ### [⬇ 立即下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -110,13 +110,13 @@
 </td>
 <td width="50%" valign="top">
 <h3>🖐 真实互动</h3>
-摸头、揉头、捏脸、戳肚子、抱抱、摇晃都有连续动画和专属台词，不是一张静态图。
+摸头、揉头、捏脸、戳肚子、抱抱、摇晃都有连续动画和专属台词；互动时切换为矢量角色，键鼠联动也跟着按键与指针同步变化。
 </td>
 </tr>
 <tr>
 <td valign="top">
 <h3>⌨️ 键鼠舞台</h3>
-键盘按键和鼠标点击会在舞台上同步演出，支持 60 / 87 / 98 / 104 / 108 配列、多套键帽皮肤和多档缩放。
+键盘按键和鼠标点击会在舞台上同步演出，支持 60 / 87 / 98 / 104 / 108 配列、16 套键帽皮肤和多档缩放。
 </td>
 <td valign="top">
 <h3>💬 AI 聊天</h3>
@@ -126,7 +126,7 @@
 <tr>
 <td valign="top">
 <h3>🎹 键鼠换装</h3>
-8 套键盘样式、4 种鼠标外形、5 种表面、9 种配色。经典桌宠和键鼠舞台分开设置，互不抢戏。
+键鼠舞台有 16 套键盘样式、8 种鼠标表面与 14 种色调；经典桌宠另有 15 套键盘、8 种鼠标外形、8 种表面和 12 种配色。两边分开设置，互不抢戏。
 </td>
 <td valign="top">
 <h3>🌿 生态待机</h3>
@@ -136,7 +136,7 @@
 <tr>
 <td valign="top">
 <h3>🔌 插件与小游戏</h3>
-天气、日程、提醒、农历、热搜、点歌、塔罗、星座等实用插件；还有台球、猜拳、猜数字可以玩。
+天气、日程、提醒、农历、热搜、点歌、塔罗、星座等实用插件；小游戏厅收录台球、猜拳、猜数字、搭档跳跃、表情翻翻乐、叠叠甜点屋六款小游戏，支持难度选择。
 </td>
 <td valign="top">
 <h3>🎨 主题与素材</h3>
@@ -164,25 +164,36 @@
 <table>
 <tr>
 <td width="50%" valign="top">
-<h3>🫧 八套键盘</h3>
-奶油机械、冰晶侧透、霓虹粉紫、霓虹青蓝、樱花果冻、暗夜金属、复古灰白、极简纯白。霓虹与冰晶会透出底色，不再是整块深色。
+<h3>🫧 十六套键盘</h3>
+经典实色、冰晶透明、霓虹侧透、霓虹粉紫、霓虹青蓝、樱花果冻、暗夜金属、复古灰白、极简纯白，还有奶茶布丁、海盐冰蓝、抹茶奶绿、葡萄汽水、草莓牛奶、落日橘粉、黑金限定。霓虹与冰晶会透出底色，不再是整块深色。
 </td>
 <td width="50%" valign="top">
 <h3>🖱 鼠标也能挑</h3>
-标准、紧凑、人体工学、猫耳四种外形；磨砂、冰透、霓虹、果冻、金属五种表面，再配九种主色，和桌面主题一起换。
+八种表面质感：经典磨砂、半透冰感、霓虹光效、果冻透光、金属拉丝、糖果亮面、碳纤维、珠光贝母；十四种色调（含“跟随角色”）：一二粉、布布青、奶咖、焦糖、薰衣草、薄荷青、青柠、香槟金、蜜桃粉、莓果红、樱花粉、海盐蓝、抹茶绿。
 </td>
 </tr>
 <tr>
 <td valign="top">
 <h3>⌨ 经典桌宠</h3>
-小尺寸时自动浮出完整键盘，双爪跟着按键落下；滚轮有方向刻度，透明度与光效都能单独调。
+十五套键盘、八种鼠标外形（标准三键、小巧便携、人体工学、猫耳造型、垂直工学、电竞宽体、圆滚滚、兔耳造型）、八种表面与十二种配色；小尺寸时自动浮出完整键盘，双爪跟着按键落下，滚轮有方向刻度。
 </td>
 <td valign="top">
 <h3>🌌 键鼠舞台</h3>
-键盘带底板投影和键帽高光，鼠标滚轮会给出方向反馈；舞台设置里可以直接切换键帽样式、鼠标表面和色调。
+键盘带底板投影和键帽高光，鼠标滚轮会给出方向反馈；舞台设置里可以直接切换十六套键帽样式、八种鼠标材质与十四种色调，切换即时生效。
 </td>
 </tr>
 </table>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_keyboards.png?v=1250" width="100%" alt="键鼠舞台 16 套键盘样式预览">
+</p>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_finish.png?v=1250" width="72%" alt="键鼠舞台 8 种鼠标材质预览"><br>
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_tone.png?v=1250" width="78%" alt="键鼠舞台 14 种鼠标配色预览">
+</p>
+
+<sub>以上预览图由舞台真实绘制代码渲染，实际效果会随按键/点击高亮与角色配色变化。</sub>
 
 设置页 → 外观 →「键鼠响应」里可选 **经典桌宠 / 键鼠舞台 / 关闭**，两种模式互斥；右键菜单和托盘也能单独开关经典键鼠。
 
@@ -210,7 +221,7 @@
 | 项目 | 说明 |
 |---|---|
 | 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| 当前版本 | v1.23.1 |
+| 当前版本 | v1.25.0 |
 | 系统 | Windows 10 / 11（64 位） |
 | 安装 | 无需安装，双击运行 |
 | 数据位置 | `%APPDATA%\NoNoYier`，素材与配置都可直接编辑 |
@@ -247,7 +258,7 @@
 v1.23.1 已修复关于页空白和模态卡死问题；如果仍遇到，结束残留进程后重新打开即可。
 
 **皮肤切换后没变化？**  
-v1.21.8 起已支持实时换肤；如果仍看到旧颜色，关闭设置页再打开一次，或检查是否被旧版本进程占用。
+v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.25.0 即可。
 
 **素材想换成自己的图？**  
 右键菜单 → 素材库 → 打开素材库文件夹；按 `表情包库/静态`、`表情包库/动态`、`插画库` 分类放入 PNG/GIF，再点「刷新素材库」。
@@ -284,7 +295,7 @@ v1.21.8 起已支持实时换肤；如果仍看到旧颜色，关闭设置页再
 ## 🌷 花朝 的赞赏码
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png?v=1231" width="300" alt="🌷 花朝 的赞赏码">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/appreciate_card.png?v=1250" width="300" alt="🌷 花朝 的赞赏码">
 </p>
 
 <p align="center">
