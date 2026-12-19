@@ -116,11 +116,11 @@ Pats, ruffles, pinches, pokes, hugs, and shakes — continuous animation and ded
 <tr>
 <td valign="top">
 <h3>⌨️ Keyboard Stage</h3>
-Keystrokes and mouse clicks play out on a virtual stage, supporting 60 / 87 / 98 / 104 / 108 layouts, 16 keycap styles, and adjustable scale.
+Keystrokes and mouse clicks play out on a virtual stage, supporting 60 / 87 / 98 / 104 / 108 layouts, 16 keycap styles, and adjustable scale. Yier and Bubu glance toward your cursor, and every press floats a keycap projection above the stage.
 </td>
 <td valign="top">
 <h3>💬 AI Chat</h3>
-Solo chat, two-character group chat, role-play, custom nicknames, long-term memory, and a knowledge base. Your API key stays on your machine.
+Solo chat, two-character group chat, role-play, custom nicknames, long-term memory, and a knowledge base. Stop generation any time, regenerate replies, and export/import or clear history. Your API key stays on your machine.
 </td>
 </tr>
 <tr>
@@ -136,7 +136,7 @@ Milk tea, face rubs, stretches, slacking off, and naps — with automatic modes 
 <tr>
 <td valign="top">
 <h3>🔌 Plugins & Mini Games</h3>
-Weather, schedule, reminders, lunar calendar, trending topics, music requests, tarot, horoscope, and more — plus an arcade with six mini games: billiards, rock-paper-scissors, number guessing, partner jump, expression memory, and dessert stacking, each with difficulty levels.
+Weather, schedule, reminders, lunar calendar, trending topics, music requests, tarot, horoscope, and more — plus an arcade with six mini games: billiards, rock-paper-scissors, number guessing, partner jump, expression memory, and dessert stacking. Every game has difficulty levels and full keyboard play (arrow keys to aim, space to confirm, 1-2-3 for rock-paper-scissors).
 </td>
 <td valign="top">
 <h3>🎨 Themes & Custom Assets</h3>
@@ -179,7 +179,7 @@ Fifteen keyboards, eight mouse shapes (Standard, Compact, Ergonomic, Cat Ears, V
 </td>
 <td valign="top">
 <h3>🌌 Keyboard Stage</h3>
-Keys get base shadows and top-edge highlights, and every key press pops a floating keycap with a light-cone projection colored to match the current keyboard style. The mouse wheel gives direction feedback. Switch among sixteen keycap styles, eight mouse finishes, and fourteen tones right from the stage settings — changes apply instantly. Quitting plays the full kick-off-work exit animation before the pet leaves.
+Keys get base shadows and top-edge highlights, and every key press pops a floating keycap with a light-cone projection colored to match the current keyboard style. The mouse wheel gives direction feedback, and Yier/Bubu's eyes and head drift gently toward your cursor. Switch among sixteen keycap styles, eight mouse finishes, and fourteen tones right from the stage settings — changes apply instantly. Quitting plays the full kick-off-work exit animation before the pet leaves.
 </td>
 </tr>
 </table>
@@ -224,11 +224,11 @@ Choose **Classic / Keyboard Stage / Off** under Settings → Appearance → "Key
 | Current version | v1.25.4 |
 | OS | Windows 10 / 11 (64-bit) |
 | Installation | None — just double-click to run |
-| Data location | `%APPDATA%\NoNoYier` — assets and config are directly editable |
+| Data location | `%APPDATA%\BubuYier` — assets and config are directly editable |
 
 - **Single-file EXE**: assets, plugins, and the stage shell are all bundled; no Python environment required.
 - **Ready out of the box**: the local asset library is created on first launch; changing assets never requires unpacking the EXE.
-- **Start fresh anytime**: quit the pet and delete `%APPDATA%\NoNoYier` to reset everything.
+- **Start fresh anytime**: quit the pet and delete `%APPDATA%\BubuYier` to reset everything.
 - **Newbie-friendly**: after launching, check the system tray area in the lower-right corner for its icon.
 
 ---
@@ -270,7 +270,7 @@ Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF f
 - The YB share edition is a **local, offline program** — it never uploads chats, assets, configuration, or any personal data.
 - AI chat requires your own API key; the key is stored only in your local configuration.
 - Public repositories and release packages contain no creator machine paths, usernames, machine IDs, tokens, or personal configuration.
-- The asset library is read entirely locally; delete `%APPDATA%\NoNoYier` to erase all local data.
+- The asset library is read entirely locally; delete `%APPDATA%\BubuYier` to erase all local data.
 
 ---
 
