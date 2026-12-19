@@ -2,7 +2,7 @@
 
 **简体中文** · [English](README_EN.md)
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1251" alt="NoNo哥♥一二姐桌面宠物 v1.25.3" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1251" alt="NoNo哥♥一二姐桌面宠物 v1.25.4" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
@@ -13,7 +13,7 @@
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-当前版本 **v1.25.3** · 2026-12-18
+当前版本 **v1.25.4** · 2026-12-19
 
 ### [⬇ 立即下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -179,7 +179,7 @@
 </td>
 <td valign="top">
 <h3>🌌 键鼠舞台</h3>
-键盘带底板投影和键帽高光，鼠标滚轮会给出方向反馈；舞台设置里可以直接切换十六套键帽样式、八种鼠标材质与十四种色调，切换即时生效。
+键盘带底板投影和键帽高光，按键时会在舞台上方浮起键帽与光锥投影，投影配色跟随当前键盘样式；鼠标滚轮会给出方向反馈；舞台设置里可以直接切换十六套键帽样式、八种鼠标材质与十四种色调，切换即时生效。退出桌宠时一二/布布会先演完「蹬桌下班」再退出。
 </td>
 </tr>
 </table>
@@ -221,7 +221,7 @@
 | 项目 | 说明 |
 |---|---|
 | 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| 当前版本 | v1.25.3 |
+| 当前版本 | v1.25.4 |
 | 系统 | Windows 10 / 11（64 位） |
 | 安装 | 无需安装，双击运行 |
 | 数据位置 | `%APPDATA%\NoNoYier`，素材与配置都可直接编辑 |
@@ -258,7 +258,7 @@
 v1.23.1 已修复关于页空白和模态卡死问题；如果仍遇到，结束残留进程后重新打开即可。
 
 **皮肤切换后没变化？**  
-v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.25.3 即可。
+v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.25.4 即可。
 
 **素材想换成自己的图？**  
 右键菜单 → 素材库 → 打开素材库文件夹；按 `表情包库/静态`、`表情包库/动态`、`插画库` 分类放入 PNG/GIF，再点「刷新素材库」。
