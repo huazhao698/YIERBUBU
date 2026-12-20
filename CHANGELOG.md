@@ -1,5 +1,17 @@
 # 更新日志
 
+## v1.30.1（2026-12-20）
+
+### 托盘/热键/称呼修复与猜拳小游戏重做
+
+- **托盘右键菜单修复**：`system_tray.py` 拆分时遗漏 `from i18n import tr`，导致 `_show_tray_menu()` 内 14 处 `tr(...)` 抛 `NameError` 并被吞、托盘右键菜单完全打不开；现补齐导入，并将 `CreatePopupMenu / AppendMenuW / TrackPopupMenu / DestroyMenu / SetForegroundWindow` 等全部改为局部 `WinDLL` 并声明完整 64 位原型，异常写入 `soft_error.log`（不再只打印到无 stdout 的窗口版进程）。
+- **托盘回调兼容 v3/v4**：新增 `_shell_notify` / `_set_tray_version` / `_decode_tray_callback`，同时识别系统默认的 v3 裸消息与 `NOTIFYICON_VERSION_4` 的 `NIN_SELECT / WM_CONTEXTMENU` 打包回调；读取版本协商结果，避免部分系统右键/左键无响应。
+- **双版本托盘图标重绘**：重写 `tools/make_tray_icon.py`，生成 16/20/24/32/40/48/64 多尺寸 ICO；YB 版为天蓝暖杏圆角方徽章（白一二+棕布布睁眼微笑），本地版为雾紫粉圆形夜景徽章（月牙、睡帽、闭眼两只+粉被子），16px 平均 RGB 差异由 11.48 提升到 56.13/255，轮廓也有明显区分，解决两个版本托盘图标难以辨认的问题。
+- **经典桌宠待机称呼异常修复**：`pet_window.py:_idle_say()` 原先在 `PetCanvas.master`（实际为 `tk.Frame`）上调用 `_user_address()`，每 18–35 秒抛一次 `AttributeError` 并回退成“一二姐”；改为从 `_app` 取称呼回调并在无回调时安全回退，日志不再刷错误。
+- **全局热键降级路径修复**：`hotkey.py:_poll_fallback()` 使用未定义的 `user32`，降级时静默退出导致全局热键失效；现改用局部 `WinDLL` 并声明 `PeekMessageW` 原型。
+- **猜拳小游戏重做**：`minigames.py` 的 `RPSGame` 全新界面（650×572）：顶部记分板（左右计分卡、5 胜场圆点、连胜提示、局数）、中央暖色舞台（官方一二/布布静态形象随胜负切换表情）、矢量手绘石头/剪刀/布手型（可换袖口色、掌心软垫与指尖高光，不再依赖 Emoji 字体）、悬停/禁用手势卡片、倒数三拍与出拳动画、胜负柔光与星芒、结束覆盖卡与「↺ 再来一局」；修复 `create_arc` 使用无效 `-end` 参数导致剪刀手势在舞台/按钮上报错的问题。
+- **文档与测试**：README / README_EN 版本同步 v1.30.1（保留键鼠舞台十六套键盘样式、八种鼠标材质、十四种色调的皮肤预览与说明）；新增 `tests/test_v1301_fixes.py` 覆盖托盘回调解码与菜单调用、热键兜底、待机称呼、双版 ICO 多尺寸与区分度、猜拳各状态绘制。
+
 ## v1.30.0（2026-12-20）
 
 ### 稳定性净化、文档收口与发布自动化（含 v1.29.0 稳定性阶段）
