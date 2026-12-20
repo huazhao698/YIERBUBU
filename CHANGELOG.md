@@ -1,5 +1,20 @@
 # 更新日志
 
+## v1.30.0（2026-12-20）
+
+### 稳定性净化、文档收口与发布自动化（含 v1.29.0 稳定性阶段）
+
+- **冻结版资源路径热修**：新增只读资源根 `RESOURCE_DIR`（冻结版指向 PyInstaller `_MEIPASS`，源码版指向项目根），修复打包版窗口图标、托盘图标、首次启动模板和摸头人手 `hand_pat.png` 错从 `%APPDATA%` 读取的问题；自检新增 `resource-paths` 项，新增 `tests/test_v130_hotfix.py` 回归测试；发布脚本改为先同步仓库根 EXE/README 再创建 Release，保证新建 Tag 指向最新提交。
+- **测试/自检数据隔离**：新增 `BUBU_DATA_DIR` 只重定向可写运行数据（`CONFIG_DIR` / `MUSIC_CACHE_DIR`），资源根 `APP_DIR` 保持不变；`main.py --selftest` 与独立运行 `selftest_exe.py` 自动创建临时数据目录并在退出时清理，pytest 通过 `tests/conftest.py` 使用独立临时目录。全量测试与两次源码自检后，正式 `data/soft_error.log` 零增长。
+- **诊断噪声治理**：`chat_window._detect_local_llm()` 对 400/403/404/405、连接失败与超时等预期探测结果静默并缓存 8 秒；只有真正的解析异常才写入 `soft_error.log`。清理历史 208 行全噪声日志。
+- **聊天窗口生命周期修复**：销毁时标记 `_destroyed`、取消 after 并解绑 `<Destroy>`；延迟 `fit()` 在窗口/控件已销毁后安全返回，不再抛 Tk 异常。
+- **小游戏窗口抖动修复**：`_GameWindow` 继承 `SafeAfterMixin`，使用 `bubu_game_<pid>_<序号>` 唯一窗口名，`close()` 取消全部 after 回调；`tests/conftest.py` 为 `tk.Tk()` 增加 TclError 退避重试。
+- **静默异常治理扩大到外围模块**：`plugins/__init__.py`、`music_providers.py`、`weather_service.py`、`settings_dialog.py`、`ui_kit.py`、`minigames.py` 共 278 处裸静默分支接入 `_soft_error`；`tools/audit_exceptions.py --check` 的关键文件集合从 10 个扩到 16 个。新增治理工具 `tools/soften_silent_exceptions.py`。
+- **模块拆分**：`SystemTray`（567 行）拆到 `system_tray.py`，`KeyboardOverlay`（90 行）拆到 `keyboard_overlay.py`，`pet_window.py` 由 9,815 行降到 9,158 行，仍重新导出两个类保持兼容；顺带修复历史脚本在 `pet_window.py` 顶部遗留的 5 处无效 `except` 注释写法。
+- **文档同步**：README / README_EN 版本统一为 v1.30.0；重写 `docs/最终检查.md`，更新 `docs/架构说明.md`；新增 `docs/体积构成分析.md`（YB EXE 约 56.6% 为内置素材资产）。
+- **发布脚本收口**：`tools/release.py --publish` 增加构建前源码备份轮换（保留两代）、桌面旧版 EXE 自动清理、GitHub Release 后通过临时 SSH clone + Git LFS 同步仓库根 `YIERBUBU.exe` 与中英文 README。
+- 新增 `tests/test_v129.py` 与版本一致性测试；性能基线刷新（导入 0.577s / 峰值 16.2 MB / 源码 37,468 行，pet_window 9,158 行）；全量 320+ 项测试通过。
+
 ## v1.28.0（2026-12-20）
 
 ### 静默异常清零、自检扩容与工程闸门
