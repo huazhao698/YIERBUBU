@@ -1,5 +1,87 @@
 # 更新日志
 
+## v1.28.0（2026-12-20）
+
+### 静默异常清零、自检扩容与工程闸门
+
+- 关键链路裸静默异常清零：`pet_window.py`、`chat_window.py`、`redice_pet.py`、`input_scene.py`、`render_source.py`、`classic_rig.py`、`redice_runtime.py`、`petrig/keyboard.py` 共 420 处宽口径静默分支全部处理——其中 419 处改为先调用 `_soft_error(位置, 异常)` 写入 `data/soft_error.log`（同位置每分钟限流 6 条）再执行原逻辑，另 1 处 `_soft_error` 包装自身的 try/except 收敛为直接调用；`tools/audit_exceptions.py --check` 由返回 1 转为返回 0。
+- 静默异常审计设为发布硬闸门：`tools/release.py` 的审计阶段改用 `audit_exceptions.py --check`，关键链路再出现裸静默直接终止发布；另留 `--skip-audit` 仅作应急。
+- 自检 46 → 56 项：新增 `stage_response`（独立键与舞台命令只写该键）、`stage-exit-bridge`（request_exit / 兜底截止 / stop 清理）、`stage-ui-clean`（遗留 exitRequest 清理且保留 scale 等字段）、`cursor-gaze`（前端构件含 cursor_gaze/exitRequest，Python 视线目标限幅）、`chat-input`（输入栏可见与停止生成恢复）、`chat-controls`（导出 JSON、导入去重、清空）、`memory-keys`（方向键选牌与空格翻牌）、`pool-keys`（键盘调角度力度与出杆）、`game-bindings`（四款游戏键盘绑定与起跳）、`exit-chain`（舞台桥与 mixin 在位）。
+- `pet_window.py` 把启动舞台前的遗留 exitRequest 清理抽成 `_clear_stale_stage_ui()`，自检可直接验证。
+- 修复偶发失败用例：`test_default_position_is_top_right_of_work_area` 固定窗口宽高并校验与 `window_placement.top_right` 的精确结果。
+- `tools/backup_src.py`：docstring 改为原始字符串消除 `\s` 告警；备份轮换改按语义版本号排序，不再受目录修改时间影响。
+- 清理项目根 `build/`、`dist/` 过期产物（`build/` 仅保留 `perf_baseline.json`）。
+- 小游戏与游戏厅的 Tk 事件回调统一允许无参调用（`lambda e=None`），消除自检与运行时偶发的 `missing 1 required positional argument: 'e'` 回调报错。
+- 文档回填：CHANGELOG、启动问题说明、架构说明补记 v1.27.0 的 `stage_response` 独立键、numpy 排除回退、自检日志改造。
+- 新增 `tests/test_v128.py`；构建版本号同步为 1.28.0。
+
+## v1.27.0（2026-12-19）
+
+### 退出链路收口与工程化
+
+- 退出链路独立成模块：`pet_window.py` 的退场与舞台收尾搬到 `pet_stage_host.py`（`StageHostMixin` / `GifGuardMixin`），方法名与调用点不变，`pet_window.py` 从 9,903 行降到 9,691 行。
+- 四条退出路径（托盘、右键菜单、快捷键、舞台按钮）统一为「写 exitRequest → 舞台播蹬桌下班 → 宿主回收」；舞台 4.6 秒未退干净即强停，退出过程中经典窗不会被叫回前台。
+- 关键链路补软异常日志：退出、舞台托管、舞台请求失败都会写进 `data/soft_error.log`（同位置每分钟限流 6 条），不再静默 pass。
+- 新增 `tools/audit_exceptions.py`：按文件统计裸静默异常，`--check` 可拦截关键链路回归。
+- 新增 `tools/release.py`：版本号同步、审计、全量测试、双版构建、自检、SHA256 与 gh 发布一条命令走完。
+- 新增 `tools/perf_baseline.py`：记录导入耗时、内存峰值、EXE 与前端体积基线（当前 `import` 0.53s / 峰值 16.1MB / EXE 130.3MB）。
+- 新增 `tools/backup_src.py`：备份排除 build/dist/node_modules/target，源码备份从 300MB+ 降到只留源码，仍保留两代。
+- 补充记录（v1.28.0 回填）——舞台键鼠响应独立成配置键 `stage_response`（默认开）：Rust `stage_config` 先读它，宿主 `_poll_stage_commands` 写它，不再改写经典模式的 `enable_keyboard_visual`，修复「按键亮灯但一二布布不伸手」。
+- 补充记录（v1.28.0 回填）——打包排除项回退 numpy、`optimize` 回退为 0：上一版误排除 numpy 导致 EXE 启动即 `ModuleNotFoundError: No module named 'numpy'`；恢复后两版 EXE 体积约 135 MB。
+- 补充记录（v1.28.0 回填）——自检链路改造：`tools/release.py` 自检必须传 `--selftest-log`（240 秒超时、只认 `SELFTEST_RESULT=PASS`），`main.py` 写 `SELFTEST_BOOT` 与导入异常落盘，`selftest_exe.py` 输出完整 Tk 回溯并延长 gif-watchdog 窗口。
+- 构建版本号同步为 1.27.0。
+
+## v1.26.0（2026-12-19）
+
+### 小游戏可玩性、聊天生成控制与舞台体验
+
+- 小游戏键盘可玩：表情翻翻乐新增方向键选牌、空格/回车翻牌与画布内虚线光标；台球新增 ←/→ 调角度、↑/↓ 调力度、空格出杆，复用同一套瞄准线与力度条。
+- 小游戏难度落到玩法：翻翻乐按难度切换翻错回盖时长（1.1s / 0.72s / 0.48s），简单难度开局亮牌 1.4 秒；台球袋口与瞄准辅助继续随难度变化。
+- 聊天窗口补上生成控制：发送按钮在生成中变为「停止」，停止后本轮结果直接丢弃并立即恢复输入；标题栏新增「重新生成 / 导出 / 导入 / 清空」四个按钮，导出为带说话人与时间戳的 JSON，导入自动去重。
+- 聊天错误提示改为可操作文案：额度不足、Key 无效、地址不可达、SSL/代理异常分别给出对应检查位置。
+- 键鼠舞台新增视线跟随：`cursor_gaze` 命令采样系统光标位置，角色头部与视线平滑偏移，鼠标移到左上角就看左上角。
+- 舞台退出统一走一条链路：宿主写 `exitRequest` → 舞台播蹬桌下班动画 → 宿主回收进程；托盘、右键菜单、快捷键、舞台按钮四条退出路径行为一致，退出中不会再被经典窗抢回前台。
+- GIF 守卫改为「连续 3 次巡检未推进才重启 + 30 秒冷却」，减少正常播放时的无意义重启；日志区分「疑似停顿」与「守卫重启」。
+- 数据目录名统一为 `BubuYier`，旧目录自动迁移；README/README_EN 与文档同步。
+- 构建版本号同步为 1.26.0。
+
+## v1.25.4（2026-12-19）
+
+### 输入栏、按键投影与下班动画
+
+- 修复聊天输入栏消失：输入栏与快捷栏改为底部先占位、消息区最后打包，高 DPI 缩放下不再被挤出窗口。
+- 键鼠舞台接入按键投影：按下键帽在键盘下方投出同色投影，配色随键盘皮肤（实色 / 冰晶 / 霓虹）切换。
+- 退出桌宠先播蹬桌下班动画（约 2.7 秒，期间屏蔽输入），动画结束再真正退出。
+- 构建版本号同步为 1.25.4。
+
+## v1.25.3（2026-12-19）
+
+### 键鼠联动与人手修复
+
+- 修复键鼠舞台矢量角色不伸手按键：舞台前端恢复压键姿态（左右手按键偏移与手掌贴键），键盘与鼠标都跟着动。
+- 经典窗口互动的手部改用官方手臂素材合成，不再用丝带几何拼人手。
+- 键鼠皮肤扩到 8 套键盘样式与 5 种鼠标外观，配色随角色切换。
+- 构建版本号同步为 1.25.3。
+
+## v1.25.0（2026-12-18）
+
+### 六款小游戏与游戏厅
+
+- 新增游戏厅与六款小游戏：叠叠甜点屋、跳一跳、表情翻翻乐、爱心台球、猜拳、猜数字。
+- 小游戏统一暖色 UI、圆角结算面板、难度选择与最高分记录。
+- 键鼠舞台设置页新增键盘/鼠标样式与配色、裁切取景与缩放。
+- 构建版本号同步为 1.25.0。
+
+## v1.24.0（2026-12-18）
+
+### 矢量互动、渲染源与心情手账
+
+- 新增 `classic_rig` 矢量角色渲染：头部、身体、手臂分层响应揉头、捏脸、点肚子等互动。
+- 新增 `render_source` 渲染源状态机：GIF、矢量、键鼠联动三者切换不再互相打断。
+- 新增 `input_scene` 键鼠联动场景与按键投影，经典窗口键鼠响应与舞台分离。
+- 新增心情手账、每日任务与互动音效门控。
+- 构建版本号同步为 1.24.0。
+
 ## v1.23.1（2026-12-17）
 
 ### 桌面端运行时修复
