@@ -1,3 +1,5 @@
+<a name="readme-top"></a>
+
 <div align="center">
 
 [简体中文](README.md) · **English**
@@ -48,6 +50,8 @@ Custom nicknames, role-play, and long-term memory — it remembers what you talk
 </tr>
 </table>
 
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
+
 ---
 
 ## 🐾 Meet the Duo
@@ -70,6 +74,8 @@ No big speeches — but when you're tired, he's usually right there.
 </table>
 
 They can appear together or one at a time. Every expression and little gesture is a genuine response to you.
+
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
 
 ---
 
@@ -97,6 +103,8 @@ Chat one-on-one with Yier, one-on-one with Bubu, or let both chime in as a group
 </td>
 </tr>
 </table>
+
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
 
 ---
 
@@ -155,6 +163,8 @@ Tray resident, automatic hotkey conflict fallback, and graceful error recovery. 
 </tr>
 </table>
 
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
+
 ---
 
 ## 🎹 Keyboard & Mouse Makeovers
@@ -197,6 +207,8 @@ Keys get base shadows and top-edge highlights, and every key press pops a floati
 
 Choose **Classic / Keyboard Stage / Off** under Settings → Appearance → "Keyboard & Mouse Response". The two modes are mutually exclusive, and the classic keyboard can also be toggled separately from the right-click menu and tray.
 
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
+
 ---
 
 ## 🌙 Everyday Moments
@@ -213,6 +225,8 @@ Choose **Classic / Keyboard Stage / Off** under Settings → Appearance → "Key
 <td align="center"><sub>Afternoon nap</sub></td>
 </tr>
 </table>
+
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
 
 ---
 
@@ -231,6 +245,8 @@ Choose **Classic / Keyboard Stage / Off** under Settings → Appearance → "Key
 - **Start fresh anytime**: quit the pet and delete `%APPDATA%\BubuYier` to reset everything.
 - **Newbie-friendly**: after launching, check the system tray area in the lower-right corner for its icon.
 
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
+
 ---
 
 ## ⌨ Hotkeys
@@ -243,6 +259,8 @@ Choose **Classic / Keyboard Stage / Off** under Settings → Appearance → "Key
 | `Ctrl+Alt+Shift+T` | Restore click-through on the Keyboard Stage |
 
 If a default combo is occupied by another app, the pet automatically tries backups such as `Ctrl+Alt+Shift+P` / `Ctrl+Alt+Shift+C` / `Ctrl+Alt+Shift+S` and shows the active combination in the startup hint.
+
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
 
 ---
 
@@ -263,6 +281,8 @@ Live skin switching has been supported since v1.21.8. If the keyboard/mouse list
 **Can I use my own images?**  
 Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF files into `表情包库/静态`, `表情包库/动态`, or `插画库`, then click "Refresh Asset Library".
 
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
+
 ---
 
 ## 🔒 Data & Privacy
@@ -271,6 +291,8 @@ Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF f
 - AI chat requires your own API key; the key is stored only in your local configuration.
 - Public repositories and release packages contain no creator machine paths, usernames, machine IDs, tokens, or personal configuration.
 - The asset library is read entirely locally; delete `%APPDATA%\BubuYier` to erase all local data.
+
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
 
 ---
 
@@ -290,6 +312,8 @@ If they've kept you company for even a few moments, that's enough. May you alway
 
 </div>
 
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
+
 ---
 
 ## 🌷 花朝 的赞赏码 · Huazhao's Tip Jar
@@ -302,3 +326,5 @@ If they've kept you company for even a few moments, that's enough. May you alway
 <b>🌷 花朝 的赞赏码</b><br>
 <sub>If you'd like, you're welcome to keep this picture. No pressure at all — Yier and Bubu will still be sitting on your desktop every day.</sub>
 </p>
+
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>

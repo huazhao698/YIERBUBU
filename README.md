@@ -1,3 +1,5 @@
+<a name="readme-top"></a>
+
 <div align="center">
 
 **简体中文** · [English](README_EN.md)
@@ -48,6 +50,8 @@
 </tr>
 </table>
 
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
+
 ---
 
 ## 🐾 先认识一下
@@ -70,6 +74,8 @@
 </table>
 
 两只可以一起出现，也可以只留一只陪你。它们的每个表情、每个小动作，都在认真回应你。
+
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
 
 ---
 
@@ -97,6 +103,8 @@
 </td>
 </tr>
 </table>
+
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
 
 ---
 
@@ -155,6 +163,8 @@
 </tr>
 </table>
 
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
+
 ---
 
 ## 🎹 键鼠也能换装
@@ -197,6 +207,8 @@
 
 设置页 → 外观 →「键鼠响应」里可选 **经典桌宠 / 键鼠舞台 / 关闭**，两种模式互斥；右键菜单和托盘也能单独开关经典键鼠。
 
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
+
 ---
 
 ## 🌙 一二和布布的日常
@@ -213,6 +225,8 @@
 <td align="center"><sub>午后打盹</sub></td>
 </tr>
 </table>
+
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
 
 ---
 
@@ -231,6 +245,8 @@
 - **随时重来**：退出桌宠后删除 `%APPDATA%\BubuYier` 即可恢复干净状态。
 - **对新手友好**：双击后把鼠标放到右下角托盘区域，就能看到它的小图标。
 
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
+
 ---
 
 ## ⌨ 快捷键
@@ -243,6 +259,8 @@
 | `Ctrl+Alt+Shift+T` | 键鼠舞台恢复穿透 |
 
 默认键位被其他软件占用时，桌宠会自动尝试 `Ctrl+Alt+Shift+P` / `Ctrl+Alt+Shift+C` / `Ctrl+Alt+Shift+S` 等备用键位，并在启动提示里显示实际生效的组合。
+
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
 
 ---
 
@@ -263,6 +281,8 @@ v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三�
 **素材想换成自己的图？**  
 右键菜单 → 素材库 → 打开素材库文件夹；按 `表情包库/静态`、`表情包库/动态`、`插画库` 分类放入 PNG/GIF，再点「刷新素材库」。
 
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
+
 ---
 
 ## 🔒 数据与隐私
@@ -271,6 +291,8 @@ v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三�
 - AI 聊天需要你自己填写 API Key；Key 只保存在本机配置中。
 - 公开仓库与发行包不包含创作者本机路径、用户名、机器 ID、Token 或个人配置。
 - 素材库完全本地读取；删除 `%APPDATA%\BubuYier` 即清除全部本地数据。
+
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
 
 ---
 
@@ -290,6 +312,8 @@ v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三�
 
 </div>
 
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
+
 ---
 
 ## 🌷 花朝 的赞赏码
@@ -302,3 +326,5 @@ v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三�
 <b>🌷 花朝 的赞赏码</b><br>
 <sub>如果愿意，可以收下这张图；不方便也没关系，一二和布布还是会每天坐在桌面上。</sub>
 </p>
+
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
