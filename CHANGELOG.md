@@ -1,5 +1,15 @@
 # 更新日志
 
+## v1.35.0（2026-12-21）
+
+### 键鼠舞台回补上游 RedIce007/YIERBUBU（2026-12-17 后新提交）+ 经典窗口移除叠叠乐
+
+- **配饰与听歌律动（舞台）**：回补上游 `accessories.ts` / `airpodsMax.ts` / `overEarHeadphones.ts` / `earPods.ts` / `beihaiBear.ts` / `beihaiBearLogo.ts` / `musicMotion.ts` 并接入本 fork 的 `bearScene.ts`（头戴耳机头梁与耳罩、EarPods、听歌闭眼/摇摆/音符、`drawBubuEar`）；`stagePrefs.ts` 新增 `accessoryModel`（off / BearPods Max / BearPods(EarPods) / 北海巨熊）、`accessoryColor`、`autoMusic`；舞台设置页新增「耳机配饰与听歌律动」小节（型号芯片、随角色默认 + 多配色、自动听歌开关），互动菜单新增「🎧 听歌律动」手动开关。
+- **叠叠乐（舞台）**：回补上游 `headStackMotion.ts` / `headStackFrames.ts` / `headStack.ts`，适配本 fork 渲染签名；`headStack` 进入互动与短待机池，支持双只叠罗汉、单只起跳欢呼、拍飞耳机、首次落地动画；`main.ts` 新增 `window.petTriggerIdle(kind)` 与 `petGetFx` 的 `activeIdle / idleExit / music / accessory` 字段。
+- **系统播放检测桥 `music_bridge.py`（新增）**：Python 宿主启动本机只读 HTTP 桥（`127.0.0.1:47321/music`，CORS `*`，no-store），后台线程经 `winsdk` GSMTC 每 0.9 秒探测系统媒体播放状态；缺 winsdk / 端口被占用自动降级为 `available=false`，舞台手动听歌仍可用；`redice_pet.py` 启动/停止桥。`tools/yb_template.spec` / `local_template.spec` 显式加入 `music_bridge` 与 winsdk 的 `hiddenimports`。
+- **经典窗口彻底移除叠叠乐**：删除 `head_stack.py`、`classic_rig.py` 的 `start_head_stack / head_stack_active / cancel_head_stack` 与渲染分支、`render_source.py` 的 `STACK_VEC`、`auto_behavior.py` 的 headStack 时长/权重、`idle_assets.py` 的 `BEHAVIOR_ASSETS["headStack"]`、`config.py` 与数据模板的 `enable_head_stack`、`settings_dialog.py` 的叠叠乐设置小节、`pet_window.py` 的触发/取消/菜单/待机分支；`selftest_exe.py` 的 `head-stack` 自检项替换为 `classic-no-stack`（校验经典窗口无叠叠乐残留且常规渲染正常），`s_stage_fx` 增补 v1.35 舞台产物标记与 winsdk 打包探测。
+- **测试与文档**：删除 `tests/test_v133_head_stack.py`，新增 `tests/test_v135_stage_upstream.py`（经典无叠叠乐 + 舞台 vendor/前端接线/听歌桥协议/打包 spec/文档契约）；README / README_EN 叠叠乐与听歌章节改写为舞台版；docs/架构说明.md、启动问题说明.md、最终检查.md 同步。版本号升至 1.35.0，GitHub Actions 重建 Tauri 外壳后完成双版构建与发布。
+
 ## v1.34.0（2026-12-21）
 
 ### 键鼠舞台全面升级（A 档文档/设置 + B 档舞台前端 + 外壳 CI 出包）

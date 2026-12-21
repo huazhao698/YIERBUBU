@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · **English**
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo & Yier Desktop Pet v1.34.0" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo & Yier Desktop Pet v1.35.0" width="100%">
 
 <h1>NoNo ♥ Yier Desktop Pet</h1>
 
@@ -15,7 +15,7 @@ Yier and Bubu will nuzzle your mouse, type along with your keyboard, and quietly
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-Current version **v1.34.0** · Dec 21, 2026
+Current version **v1.35.0** · Dec 21, 2026
 
 ### [⬇ Download YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -169,19 +169,18 @@ Tray resident, automatic hotkey conflict fallback, and graceful error recovery. 
 
 ## 🎧 Headphones On When Music Plays
 
-Play music in NetEase Cloud Music, QQ Music, KuGou, Spotify (Apple Music / iTunes are recognized too) and Yier or Bubu first puts on a pair of AirPods Max-style headphones (Silver or Midnight), then sways, bobs, closes its eyes to the beat and lets little music notes float above its head.
+Play music in NetEase Cloud Music, QQ Music, KuGou, Spotify (Apple Music / iTunes are recognized too) and Yier or Bubu puts on headphones in both the classic desktop pet and the Keyboard Stage (AirPods Max style in the classic window; BearPods Max / BearPods / four Beihai Bears on the stage), then sways, bobs, closes its eyes to the beat and lets little music notes float above its head.
 
-- Read-only monitoring of Windows audio sessions: it never controls playback or touches the volume. Wallpaper Engine and browsers do not count as music.
+- Read-only monitoring of Windows audio sessions (the stage reads Windows media state through a local-only `127.0.0.1:47321` music bridge; it is never exposed externally) — it never controls playback or touches the volume. Wallpaper Engine and browsers do not count as music.
 - Pause or close the player and the headphones come off; pats, cheek digs, fishing and naps take the headphones off first.
-- Accessory and groove can be toggled or recolored separately under Settings → Appearance & Interaction → Headphones & Music Groove.
+- Accessory and groove can be toggled or recolored separately under Settings → Appearance & Interaction → Headphones & Music Groove; the Keyboard Stage settings page also lets you pick the headphone model and color, or toggle "🎧 Listen & Groove" manually.
 
-## 🧸 Head-Stack Easter Egg
+## 🧸 Head-Stack Easter Egg (Keyboard Stage)
 
-When both pets are on screen, Yier and Bubu take turns putting on a roughly 4.4-second "head-stack" show: one crouches, leaps up, shrinks down onto the other's head and presses the top pet's head down with soft paws until it squashes flat, then kicks off back to its slot with a little settle bounce while the bottom pet grins and waves.
+Head-stack has moved out of the classic window and into the Keyboard Stage as a vector frame-by-frame show: with both pets on stage, Yier and Bubu take turns performing a roughly 4.4-second stack — one crouches, leaps, shrinks onto the other's head, presses twice and kicks back to its slot; over-ear headphones get knocked off and put back on afterwards; with a single pet it becomes an on-the-spot jump cheer.
 
-- Right-click → 🧸 Head-Stack plays it on demand; it also fires on its own now and then while idle (5-minute cooldown) and can be turned off under Settings → Appearance & Interaction → Head-Stack Show.
-- If the bottom pet is wearing headphones they get knocked off by the impact (AirPods Max spin away, EarPods fly faster) and are put back on after the show; without headphones it bursts into stars and hearts instead.
-- With a single pet it downgrades to an on-the-spot jump cheer; it stays out of the way in sticker mode or with reduced motion on, and any click or typing interrupts it back to standing immediately.
+- Stage right-click / interaction menu → 🧸 Head-Stack plays it on demand, and the short idle pool also fires it now and then; the classic window no longer has any head-stack entry or toggle, and the old `enable_head_stack` config key has been removed.
+- Stage Settings → Headphones & Music Groove lets you choose the accessory model and color (when set to Off, music still auto-wears the default AirPods Max).
 
 ## 🎹 Keyboard & Mouse Makeovers
 
@@ -304,7 +303,7 @@ Quitting plays the full "kick off work" exit animation before the pet actually l
 | Item | Details |
 |---|---|
 | Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| Current version | v1.34.0 |
+| Current version | v1.35.0 |
 | OS | Windows 10 / 11 (64-bit) |
 | Installation | None — just double-click to run |
 | Data location | `%APPDATA%\BubuYier` — assets and config are directly editable |
@@ -345,7 +344,7 @@ Make sure "Click-through" is off. When enabled, mouse events pass straight to th
 v1.23.1 fixes the blank About page and modal lock-up. If you still hit it, end any leftover process and reopen.
 
 **Colors didn't change after switching skins?**  
-Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.34.0.
+Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.35.0.
 
 **Can I use my own images?**  
 Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF files into `表情包库/静态`, `表情包库/动态`, or `插画库`, then click "Refresh Asset Library".
