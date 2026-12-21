@@ -188,6 +188,11 @@ export const collar = new Path2D(`
   C 130 161 127 168 121 168 C 117 168 114 165 113 162
   C 111 168 105 170 102 165 Q 99 161 102 156 Q 83 153 74 145 Z
 `);
+
+// v1.36.0：听歌律动时一二的领结改为随节拍摆动的丝带与蝴蝶结（对齐上游 f574f10）。
+const musicRibbon = new Path2D('M74 142 Q117 151 164 141 Q149 153 125.5 155.2 L102.5 155.2 Q83 152 74 142 Z');
+const musicBow = new Path2D('M-11.2 -1 C-15 2.5 -13 10.8 -7.5 11.7 C-4.4 12.2 -1.6 10.8 0 7 C1.6 10.8 4.4 12.2 7.5 11.7 C13 10.8 15 2.5 11.2 -1 Z');
+
 export const smile = new Path2D(`
   M 103 113 C 104 117 109 117 111 113 C 113 117 118 117 119 113
 `);
@@ -1049,7 +1054,19 @@ export function drawBearScene(
     ctx.restore();
   }
   const collarVis = sleep ? 1 - smoothStep((sleep.sleepPose - 0.55) / 0.30) : 1;
-  if (character === '一二' && collarVis > 0.01) {
+  if (character === '一二' && music && bodyPaths) {
+    // 听歌：领口换成丝带 + 蝴蝶结，贴着实际下巴与躯干轮廓裁切。
+    ctx.save();
+    const musicClip = new Path2D();
+    for (const path of bodyPaths) musicClip.addPath(path);
+    ctx.clip(musicClip);
+    ctx.fillStyle = ink;
+    ctx.fill(musicRibbon);
+    ctx.translate(114, 154);
+    ctx.rotate(-Math.atan2(bodyInScene.b, bodyInScene.a) * 0.55);
+    ctx.fill(musicBow);
+    ctx.restore();
+  } else if (character === '一二' && collarVis > 0.01) {
     ctx.save();
     if ((rub.amount > 0 || noodle !== null) && bodyPaths) {
       const collarClip = new Path2D();

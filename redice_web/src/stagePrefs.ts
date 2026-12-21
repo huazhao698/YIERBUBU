@@ -1,6 +1,12 @@
 import type { KeyboardLayout } from '../vendor/redice/src/keyboard';
 
 export type StageAccessoryModel = 'off' | 'airpodsMax' | 'earPods' | 'beihaiBear';
+export type StageCharacterName = '一二' | '布布';
+
+export interface StageAccessoryChoice {
+  model: StageAccessoryModel;
+  color: string;
+}
 
 export interface StagePrefs {
   layout: KeyboardLayout;
@@ -10,12 +16,16 @@ export interface StagePrefs {
   gameMode: boolean;
   clickThrough: boolean;
   scale: number;
-  /** v1.35.0-dev：常驻耳机配饰型号；off 表示平时不戴、听歌律动时自动戴 BearPods Max。 */
+  /** 旧版全局配饰字段（保留用于向后兼容与 UI 当前角色回写）；实际按角色读取 accessories。 */
   accessoryModel: StageAccessoryModel;
-  /** 配饰配色 id（空串 = 按角色取默认色）：BearPods Max 6 色 / 北海巨熊 4 色。 */
+  /** 旧版全局配色 id（空串 = 按角色取默认色）。 */
   accessoryColor: string;
-  /** 检测到系统正在播放音乐时自动进入听歌律动。 */
+  /** v1.36.0：一二 / 布布分别记住自己的配饰型号与配色。 */
+  accessories?: Record<StageCharacterName, StageAccessoryChoice>;
+  /** 检测到系统正在播放音乐且戴着耳机时自动进入听歌律动。 */
   autoMusic: boolean;
+  /** v1.36.0：省电模式——常规 30fps、待机 15fps、深睡 8fps（默认 60 / 45 / 15）。 */
+  powerSaving: boolean;
 }
 
 type RemoteStageConfig = Partial<StagePrefs>;
@@ -27,12 +37,15 @@ type RemoteStageUi = {
 };
 
 const CACHE_KEY = 'redice.stagePrefs';
+const DEFAULT_ACCESSORY: StageAccessoryChoice = { model: 'off', color: '' };
 const DEFAULT_PREFS: StagePrefs = {
   layout: '87', reverse: false, enabled: false, response: false,
   gameMode: false, clickThrough: false, scale: 1,
-  accessoryModel: 'off', accessoryColor: '', autoMusic: true,
+  accessoryModel: 'off', accessoryColor: '', autoMusic: true, powerSaving: false,
+  accessories: { '一二': { ...DEFAULT_ACCESSORY }, '布布': { ...DEFAULT_ACCESSORY } },
 };
 const ACCESSORY_MODELS: readonly StageAccessoryModel[] = ['off', 'airpodsMax', 'earPods', 'beihaiBear'];
+const STAGE_CHARACTERS: readonly StageCharacterName[] = ['一二', '布布'];
 // 固定档位用于一键切换；滑块/数字输入允许 20%–150% 的连续值。
 export const STAGE_SCALES = [0.2, 0.35, 0.5, 0.75, 1, 1.5] as const;
 export const STAGE_SCALE_MIN = 0.2;
@@ -54,7 +67,42 @@ export function clampScale(value: unknown, fallback = 1): number {
   return Math.round(Math.max(STAGE_SCALE_MIN, Math.min(STAGE_SCALE_MAX, scale)) * 100) / 100;
 }
 
+function normalizeAccessoryChoice(
+  raw: Partial<StageAccessoryChoice> | undefined, fallback: StageAccessoryChoice,
+): StageAccessoryChoice {
+  return {
+    model: ACCESSORY_MODELS.includes(raw?.model as StageAccessoryModel)
+      ? raw!.model as StageAccessoryModel : fallback.model,
+    color: typeof raw?.color === 'string' ? raw.color : fallback.color,
+  };
+}
+
+/** 读取指定角色的配饰（新字段优先；旧配置没有 accessories 时迁移旧全局值给两只共用）。 */
+export function accessoryFor(prefs: StagePrefs, character: StageCharacterName): StageAccessoryChoice {
+  const mapped = prefs.accessories?.[character];
+  if (mapped) {
+    return {
+      model: ACCESSORY_MODELS.includes(mapped.model) ? mapped.model : 'off',
+      color: typeof mapped.color === 'string' ? mapped.color : '',
+    };
+  }
+  return {
+    model: ACCESSORY_MODELS.includes(prefs.accessoryModel) ? prefs.accessoryModel : 'off',
+    color: typeof prefs.accessoryColor === 'string' ? prefs.accessoryColor : '',
+  };
+}
+
 function normalize(parsed: Partial<StagePrefs>, fallback = DEFAULT_PREFS): StagePrefs {
+  const legacyModel = ACCESSORY_MODELS.includes(parsed.accessoryModel as StageAccessoryModel)
+    ? parsed.accessoryModel as StageAccessoryModel : fallback.accessoryModel;
+  const legacyColor = typeof parsed.accessoryColor === 'string' ? parsed.accessoryColor : fallback.accessoryColor;
+  const legacyChoice: StageAccessoryChoice = { model: legacyModel, color: legacyColor };
+  const rawAccessories = parsed.accessories as Partial<Record<StageCharacterName, Partial<StageAccessoryChoice>>> | undefined;
+  const accessories = {} as Record<StageCharacterName, StageAccessoryChoice>;
+  for (const name of STAGE_CHARACTERS) {
+    const base = fallback.accessories?.[name] ?? legacyChoice;
+    accessories[name] = normalizeAccessoryChoice(rawAccessories?.[name], base);
+  }
   return {
     layout: (['60', '87', '98', '104', '108'].includes(String(parsed.layout))
       ? parsed.layout : fallback.layout) as KeyboardLayout,
@@ -64,10 +112,11 @@ function normalize(parsed: Partial<StagePrefs>, fallback = DEFAULT_PREFS): Stage
     gameMode: Boolean(parsed.gameMode ?? fallback.gameMode),
     clickThrough: Boolean(parsed.clickThrough ?? fallback.clickThrough),
     scale: clampScale(parsed.scale ?? fallback.scale),
-    accessoryModel: ACCESSORY_MODELS.includes(parsed.accessoryModel as StageAccessoryModel)
-      ? parsed.accessoryModel as StageAccessoryModel : fallback.accessoryModel,
-    accessoryColor: typeof parsed.accessoryColor === 'string' ? parsed.accessoryColor : fallback.accessoryColor,
+    accessoryModel: legacyModel,
+    accessoryColor: legacyColor,
+    accessories,
     autoMusic: Boolean(parsed.autoMusic ?? fallback.autoMusic),
+    powerSaving: Boolean(parsed.powerSaving ?? fallback.powerSaving),
   };
 }
 

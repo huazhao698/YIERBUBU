@@ -35,7 +35,7 @@ import {
   readLook, writeLook, type KeyboardLook, type LookSettings, type MouseLook,
 } from './look';
 import {
-  cachedStagePrefs, loadStagePrefs, saveStagePrefs, type StagePrefs,
+  cachedStagePrefs, accessoryFor, loadStagePrefs, saveStagePrefs, type StagePrefs, type StageCharacterName,
 } from './stagePrefs';
 import {
   bobaDurationMs, deepSleepIdleMs, deskIdleExitPoseAt, deskIdleFrameMs,
@@ -48,12 +48,22 @@ import { whistleDurationMs } from '../vendor/redice/src/whistle';
 // v1.35.0-dev：从 RedIce007/YIERBUBU 上游回补的「矢量叠叠乐」「耳机配饰」「听歌律动」。
 import { drawHeadStackFrame } from '../vendor/redice/src/headStack';
 import {
-  headStackDurationMs, headStackExitPoseAt, headStackPoseAt, type HeadStackPose,
+  earPodsFallMs, headphoneFlightMs, headStackDurationMs, headStackExitPoseAt, headStackPoseAt,
+  type HeadStackPose,
 } from '../vendor/redice/src/headStackMotion';
 import { MusicMotion, musicPose, type MusicPose } from '../vendor/redice/src/musicMotion';
 import {
-  EARPODS_MODEL_ID, resolveAirPodsMaxColor, resolveBeihaiBearColor, type WornHeadphones,
+  EARPODS_MODEL_ID, resolveAirPodsMaxColor, resolveBeihaiBearColor,
+  type HeadphoneModel, type OverEarColor, type WornHeadphones,
 } from '../vendor/redice/src/accessories';
+// v1.36.0：完整耳机佩戴状态机、戴摘过渡帧、60fps/省电渲染节奏（对齐上游 RedIce007/YIERBUBU）。
+import {
+  HeadphoneController, actionRequiresHeadphonesOff, type FrameHeadphonesState,
+} from '../vendor/redice/src/headphoneState';
+import {
+  drawEarPodsTransitionFrame, drawOverEarTransitionFrame,
+} from '../vendor/redice/src/headphones';
+import { MotionCadence, idleInterval } from '../vendor/redice/src/renderCadence';
 
 let skinImage: HTMLImageElement | null = null;
 let look: LookSettings = readLook();
@@ -98,7 +108,8 @@ export function applyLook(next: LookSettings): void {
 }
 
 export function applyStagePrefs(next: StagePrefs, persist = true): void {
-  stagePrefs = { ...next };
+  const previousPowerSaving = stagePrefs.powerSaving;
+  stagePrefs = { ...next, accessories: next.accessories ? { ...next.accessories } : undefined };
   layout = stagePrefs.layout;
   devicesFacePet = stagePrefs.reverse;
   stageEnabled = stagePrefs.enabled;
@@ -112,10 +123,90 @@ export function applyStagePrefs(next: StagePrefs, persist = true): void {
     idleExit = null;
     pendingSleep = false;
   }
+  if (previousPowerSaving !== stagePrefs.powerSaving) {
+    cadence.reset();
+    stopMusicMonitor();
+  }
+  syncHeadphonePreferences(performance.now(), false);
+  syncMusicMonitor();
   if (persist) {
     lastStageWriteAt = Date.now();
     void saveStagePrefs(stagePrefs, stagePrefs.scale);
   }
+}
+
+type HeadphoneConfig = {
+  enabled: boolean;
+  model: HeadphoneModel;
+  color: OverEarColor | null;
+};
+
+function currentCharacterName(): Character {
+  return state.character ?? '一二';
+}
+
+function headphoneConfigFor(character: Character): HeadphoneConfig {
+  const choice = accessoryFor(stagePrefs, character as StageCharacterName);
+  const model = (choice.model === 'off' ? 'airpodsMax' : choice.model) as HeadphoneModel;
+  return {
+    enabled: choice.model !== 'off',
+    model,
+    color: (choice.color || null) as OverEarColor | null,
+  };
+}
+
+function isHiddenNow(): boolean {
+  return hiddenPaused || (typeof document !== 'undefined' && document.hidden);
+}
+
+function isHeadphonePutOnBlocked(now: number): boolean {
+  return isHiddenNow() || entranceStartedAt !== null || activeIdle !== null || idleExit !== null
+    || exitStartedAt !== null || rubMotionActive(now) > 0.01 || pendingSleep;
+}
+
+function syncHeadphonePreferences(now: number, initial: boolean): void {
+  const config = headphoneConfigFor(currentCharacterName());
+  const previousModel = headphones.configuredModel;
+  const wasDesired = headphones.desired;
+  headphones.configuredModel = config.model;
+  headphones.configuredColor = config.color;
+  if (initial) {
+    headphones.initFromPreference(config.enabled, now, isHeadphonePutOnBlocked(now), config.color, config.model);
+    return;
+  }
+  const modelChanged = previousModel !== config.model;
+  // 偏好变化不能在等待下一个动作的过渡中抢占 pending；setDesired 内部会保留排队动作。
+  if (config.enabled !== wasDesired || (config.enabled && modelChanged)) {
+    setHeadphonesEnabled(config.enabled, now);
+  }
+}
+
+function setHeadphonesEnabled(enabled: boolean, now: number): void {
+  if (exitStartedAt !== null) {
+    headphones.desired = enabled;
+    return;
+  }
+  if (activeIdle && actionRequiresHeadphonesOff(activeIdle.kind)) {
+    headphones.desired = enabled;
+    headphones.pausedForBlocker = enabled;
+    return;
+  }
+  // 玩手机等不需要摘耳机的动作被新偏好打断：回到坐姿后按新配置戴/摘。
+  if (activeIdle && !actionRequiresHeadphonesOff(activeIdle.kind)) {
+    activeIdle = null;
+    idleExit = null;
+  }
+  const blockedNow = isHeadphonePutOnBlocked(now);
+  if (!blockedNow) resetHandsSoft();
+  headphones.setDesired(enabled, now, blockedNow);
+  cadence.input();
+}
+
+function headphoneWornFromFrame(character: Character, stateFrame: FrameHeadphonesState | null): WornHeadphones {
+  if (!stateFrame) return null;
+  if (stateFrame.model === EARPODS_MODEL_ID) return EARPODS_MODEL_ID;
+  if (stateFrame.model === 'beihaiBear') return resolveBeihaiBearColor(character, stateFrame.color ?? null);
+  return resolveAirPodsMaxColor(character, stateFrame.color ?? null);
 }
 
 type PetState = {
@@ -179,6 +270,10 @@ const frameStats = {
 let hiddenPaused = typeof document !== 'undefined' ? document.hidden : false;
 const HEAD_RUB_MS = 1650;
 let entranceStartedAt = performance.now();
+// v1.36.0：耳机完整佩戴状态机（戴/摘过渡、换型号先摘后戴、动作前自动摘、退场前摘下）。
+const headphones = new HeadphoneController();
+// 渲染节奏：常规 60fps / 省电 30fps；待机与深睡按 idleInterval 降频。
+const cadence = new MotionCadence();
 let renderScale = 1;
 let lastHeadHit: HeadHitArea | null = null;
 // v1.25.4：按键投影与「蹬桌下班」退场（v1.34.0 起投影改为 stageFxCore + projectionFx 增强层）。
@@ -196,20 +291,22 @@ const gazeSmooth: GazeState = { x: 0, y: 0 };
 let gazeSampled = false;
 let lastGazeAt = performance.now();
 
-// v1.35.0-dev：听歌律动。musicOverride: null = 跟随系统播放检测；true/false = 菜单/互动手动开关。
+// v1.36.0：听歌律动。musicOverride: null = 跟随系统播放检测；true/false = 菜单/互动手动开关。
 const musicMotion = new MusicMotion();
 let musicOverride: boolean | null = null;
 let systemMusicPlaying = false;
 let systemMusicAvailable = false;
-let systemMusicCheckedAt = 0;
-const MUSIC_POLL_MS = 1500;
+let musicMonitoring = false;
+let musicPollTimer = 0;
+let musicPollBusy = false;
+const MUSIC_POLL_MS = 350;
 const MUSIC_BRIDGE_URL = 'http://127.0.0.1:47321/music';
 
 async function pollMusicBridge(): Promise<void> {
-  if (Date.now() - systemMusicCheckedAt < MUSIC_POLL_MS) return;
-  systemMusicCheckedAt = Date.now();
+  if (musicPollBusy) return;
+  musicPollBusy = true;
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = controller ? window.setTimeout(() => controller.abort(), 900) : 0;
+  const timer = controller ? window.setTimeout(() => controller.abort(), 600) : 0;
   try {
     const response = await fetch(MUSIC_BRIDGE_URL, { signal: controller?.signal, cache: 'no-store' });
     if (!response.ok) {
@@ -225,32 +322,64 @@ async function pollMusicBridge(): Promise<void> {
     systemMusicAvailable = false;
   } finally {
     if (timer) window.clearTimeout(timer);
+    musicPollBusy = false;
+  }
+}
+
+// 只有“戴着耳机 + 开启自动听歌 + 页面可见”时才轮询系统播放状态，省电且不会空转。
+function stopMusicMonitor(): void {
+  musicMonitoring = false;
+  if (musicPollTimer) {
+    window.clearTimeout(musicPollTimer);
+    musicPollTimer = 0;
+  }
+  systemMusicPlaying = false;
+}
+
+function startMusicMonitor(): void {
+  if (musicMonitoring) return;
+  musicMonitoring = true;
+  const tick = async () => {
+    musicPollTimer = 0;
+    if (!musicMonitoring) return;
+    await pollMusicBridge();
+    if (!musicMonitoring) return;
+    musicPollTimer = window.setTimeout(() => void tick(), stagePrefs.powerSaving ? 1000 : MUSIC_POLL_MS);
+  };
+  void tick();
+}
+
+function syncMusicMonitor(): void {
+  const wanted = stagePrefs.autoMusic && headphones.phase === 'wearing' && headphones.desired
+    && !isHiddenNow() && exitStartedAt === null && stageEnabled;
+  if (wanted) {
+    startMusicMonitor();
+  } else if (musicMonitoring) {
+    stopMusicMonitor();
   }
 }
 
 function musicShouldPlay(): boolean {
   if (musicOverride !== null) return musicOverride;
-  return stagePrefs.autoMusic && systemMusicPlaying;
+  return stagePrefs.autoMusic && systemMusicPlaying && systemMusicAvailable
+    && headphones.phase === 'wearing' && headphones.desired;
 }
 
-// 耳机配饰解析：off 时听歌律动才自动戴 BearPods Max；显式型号则常驻佩戴。
-function wornHeadphonesFor(character: Character, musicActive: boolean): WornHeadphones {
-  const model = stagePrefs.accessoryModel;
-  const color = stagePrefs.accessoryColor || null;
-  if (model === 'earPods') return EARPODS_MODEL_ID;
-  if (model === 'beihaiBear') return resolveBeihaiBearColor(character, color);
-  if (model === 'airpodsMax') return resolveAirPodsMaxColor(character, color);
-  return musicActive ? resolveAirPodsMaxColor(character, color) : null;
+// 当前真正戴在头上的耳机（含戴摘过渡完成后的常驻配饰）；没戴耳机时不摇摆。
+function wornHeadphonesFor(character: Character): WornHeadphones {
+  const hp = headphones.frameState();
+  if (!hp || hp.kind !== 'wearing') return null;
+  return headphoneWornFromFrame(character, hp);
 }
 
 function musicPoseNow(now: number, character: Character): { pose?: MusicPose; worn: WornHeadphones } {
-  const want = musicShouldPlay();
+  const worn = wornHeadphonesFor(character);
+  const want = musicShouldPlay() && worn !== null;
   // 待机/互动/入场/退场期间不摇摆（与上游 canSway 门控一致），但节拍计时继续走，恢复时不跳相位。
   const canSway = want && !activeIdle && !idleExit && entranceStartedAt === null
     && exitStartedAt === null && rubMotionActive(now) < 0.01;
   musicMotion.setActive(want, now);
   const amount = canSway ? musicMotion.amount(now) : 0;
-  const worn = wornHeadphonesFor(character, amount > 0.001);
   if (amount <= 0.001) return { worn };
   const keysHeld = state.keys?.length ?? 0;
   const typing = Math.min(1, keysHeld > 0 ? 1 : 0);
@@ -321,9 +450,24 @@ function finishExit(): void {
   }
 }
 
-function beginExit(): void {
+function beginExit(afterHeadphoneTakeOff = false): void {
   if (exitStartedAt !== null) return;
-  exitStartedAt = performance.now();
+  const now = performance.now();
+  if (!afterHeadphoneTakeOff) {
+    // 戴着耳机时先完成摘下过渡，再播「蹬桌下班」退场动画。
+    if (headphones.requestTakeOffFor({ kind: 'exit' }, now)) {
+      activeIdle = null;
+      idleExit = null;
+      pendingSleep = false;
+      clearStageKeyProjections(canvasProjections);
+      window.petResetInput?.();
+      cadence.input();
+      return;
+    }
+  }
+  headphones.resetToOff(true);
+  stopMusicMonitor();
+  exitStartedAt = now;
   exitElapsedMs = 0;
   exitQuitRequested = false;
   activeIdle = null;
@@ -331,6 +475,7 @@ function beginExit(): void {
   pendingSleep = false;
   clearStageKeyProjections(canvasProjections);
   window.petResetInput?.();
+  cadence.input();
 }
 
 type InteractKind = 'noodle' | 'drumstick' | 'tea' | 'boba' | 'whistle' | 'cheekRub'
@@ -508,6 +653,38 @@ function startIdle(kind: StageIdleKind, now: number, manual = false): void {
   resetHandsSoft();
 }
 
+// 需要摘耳机的动作（揉脸/伸懒腰/叠叠乐/补妆/钓鱼/睡觉）先等摘下过渡播完再开始。
+function requestStartIdle(kind: StageIdleKind, now: number, manual = false): boolean {
+  if (actionRequiresHeadphonesOff(kind)
+    && headphones.requestTakeOffFor({ kind: 'idle', idleKind: kind, manual }, now)) {
+    resetHandsSoft();
+    cadence.input();
+    return false;
+  }
+  startIdle(kind, now, manual);
+  return true;
+}
+
+// 推进耳机过渡，并在所有阻塞态结束后自动补上「排队中的戴回 / 摘下」。
+function advanceHeadphones(now: number): void {
+  if (exitStartedAt !== null) return;
+  const { readyAction, changed } = headphones.advance(now);
+  if (changed) cadence.input();
+  if (readyAction) {
+    if (readyAction.kind === 'exit') {
+      beginExit(true);
+      return;
+    }
+    if (readyAction.kind === 'idle' && !isHiddenNow()) {
+      startIdle(readyAction.idleKind, now, readyAction.manual);
+    }
+  }
+  if (headphones.onBlockerFinished(now, isHeadphonePutOnBlocked(now))) {
+    cadence.input();
+  }
+  syncMusicMonitor();
+}
+
 function beginIdleExit(now: number, queueSleep = false, keepManual = true): void {
   if (!activeIdle) return;
   const elapsedMs = now - activeIdle.startedAt;
@@ -542,6 +719,11 @@ function wakeFromIdle(force = false): void {
   const now = performance.now();
   lastActivityAt = now;
   shortIdleNextAt = now + randomShortIdleDelay();
+  if (!force && headphones.cancelAutoPending(now)) {
+    // 自动待机刚触发摘耳机，用户就恢复键鼠活动：取消排队并反向戴回。
+    cadence.input();
+    if (!activeIdle) return;
+  }
   if (!force && isManualInteractionActive()) return;
   pendingSleep = false;
   if (activeIdle) {
@@ -561,16 +743,16 @@ function updateIdle(now: number): void {
   }
   if (pendingSleep && !activeIdle && !idleExit) {
     pendingSleep = false;
-    startIdle('sleep', now);
+    requestStartIdle('sleep', now);
   }
-  if (!activeIdle && !idleExit) {
+  if (!activeIdle && !idleExit && !headphones.isTransitioning() && !headphones.pending) {
     if (now - lastActivityAt >= idleDelayMs) {
-      startIdle(pickLongIdle(now), now);
+      requestStartIdle(pickLongIdle(now), now);
       return;
     }
     if (now >= nextShortIdleAt()) {
       if (Math.random() < shortIdleTriggerChance) {
-        startIdle(pickShortIdle(state.character ?? '一二'), now);
+        requestStartIdle(pickShortIdle(state.character ?? '一二'), now);
       } else {
         shortIdleNextAt = now + randomShortIdleDelay();
       }
@@ -755,23 +937,47 @@ function drawWheelFx(now: number): void {
   ctx.restore();
 }
 
+function frameIntervalFor(now: number): number {
+  const lowPower = stagePrefs.powerSaving;
+  if (headphones.isTransitioning() || entranceStartedAt !== null || exitStartedAt !== null
+    || rubMotionActive(now) > 0.01) {
+    return lowPower ? 1000 / 30 : 1000 / 60;
+  }
+  const desk = activeIdle || idleExit;
+  if (desk) {
+    if (desk.kind === 'headStack') return lowPower ? 1000 / 30 : 1000 / 60;
+    return idleInterval(deskIdleFrameMs, desk.kind === 'sleep', lowPower);
+  }
+  if (musicMotion.active) return lowPower ? 1000 / 15 : 1000 / 30;
+  return lowPower ? 1000 / 30 : 1000 / 60;
+}
+
+let nextSlowFrameAt = 0;
+
 function render(now: number) {
-  // v1.34.0：窗口不可见时暂停绘制；可见时限制在 ~30 fps（stageFxCore.allocateFrame）。
+  // v1.36.0：常规 60fps / 省电 30fps；待机、深睡、听歌按各自节奏降频。
   if (hiddenPaused) {
     frameStats.hiddenPauses += 1;
     requestAnimationFrame(render);
     return;
   }
-  const frame = allocateFrame(now, frameStats.lastFrameAt, false, FRAME_MIN_MS);
-  if (!frame.draw) {
+  const interval = frameIntervalFor(now);
+  const baseDue = cadence.due(now, stagePrefs.powerSaving);
+  const slowDue = interval >= 33 ? now >= nextSlowFrameAt : true;
+  if (!baseDue || !slowDue) {
     frameStats.skippedForFps += 1;
     requestAnimationFrame(render);
     return;
   }
-  if (frameStats.lastFrameAt >= 0) frameStats.lastDrawnIntervalMs = frame.nextAt - frameStats.lastFrameAt;
-  frameStats.lastFrameAt = frame.nextAt;
+  if (interval >= 33) nextSlowFrameAt = now + Math.max(1, interval - 2);
+  else nextSlowFrameAt = 0;
+  if (frameStats.lastFrameAt >= 0) frameStats.lastDrawnIntervalMs = now - frameStats.lastFrameAt;
+  frameStats.lastFrameAt = now;
   frameStats.drawn += 1;
-  if (exitStartedAt === null) updateIdle(now);
+  if (exitStartedAt === null) {
+    updateIdle(now);
+    advanceHeadphones(now);
+  }
   lastHeadHit = null;
   ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
   ctx.imageSmoothingEnabled = true;
@@ -811,7 +1017,37 @@ function render(now: number) {
       return;
     }
 
+    // 耳机戴/摘过渡帧：优先于所有待机与互动演出绘制（与上游 runtime 一致）。
+    const hpFrame = headphones.frameState();
+    if (hpFrame?.kind === 'transition') {
+      const transitionWorn = headphoneWornFromFrame(character, hpFrame);
+      if (transitionWorn) {
+        const progress = hpFrame.progress ?? 0;
+        if (hpFrame.model === EARPODS_MODEL_ID) {
+          drawEarPodsTransitionFrame(ctx, workstation, character, progress);
+        } else {
+          drawOverEarTransitionFrame(ctx, workstation, character, progress, Boolean(hpFrame.reverse), transitionWorn as OverEarColor);
+        }
+        return;
+      }
+    }
+    const wornNow = hpFrame?.kind === 'wearing' ? headphoneWornFromFrame(character, hpFrame) : null;
+
     const deskIdle = currentDeskIdleAt(now);
+    if (deskIdle?.kind === 'headStack') {
+      if (headphones.isVisiblyWorn()) {
+        const fallen = headphones.isWearingEarPods()
+          ? deskIdle.pose.impactMs >= earPodsFallMs
+          : deskIdle.pose.swatMs >= headphoneFlightMs;
+        if (fallen) headphones.resetToOff();
+      }
+      // 戴着耳机玩叠叠乐：耳机被同伴拍飞；为 null 时只演叠叠乐本体。
+      const stackWorn = headphones.isVisiblyWorn()
+        ? headphoneWornFromFrame(character, headphones.frameState())
+        : null;
+      drawHeadStackFrame(ctx, workstation, character, deskIdle.pose, stackWorn);
+      return;
+    }
     if (deskIdle?.kind === 'makeup') {
       drawMakeupFrame(ctx, workstation, deskIdle.pose);
       return;
@@ -827,17 +1063,13 @@ function render(now: number) {
       else drawBearScene(ctx, left, right, workstation, character, 'center', rubMotion, null, chair, 1, null, false, gazeOffset);
       return;
     }
-    if (deskIdle?.kind === 'headStack') {
-      drawHeadStackFrame(ctx, workstation, character, deskIdle.pose);
-      return;
-    }
     const fishing = fishingMotionAt(now);
     if (fishing && fishing.amount >= fishingHandoff) {
       drawSceneChair(ctx, character, fishingChairMotion(1));
       drawFishingFrame(ctx, character, fishing.elapsedMs, smoothStep((fishing.amount - 0.82) / 0.18));
       return;
     }
-    const { pose: musicNow, worn: wornHeadphones } = musicPoseNow(now, character);
+    const { pose: musicNow } = musicPoseNow(now, character);
     lastHeadHit = drawBearScene(
       ctx, left, right, workstation, character, state.facing ?? 'center',
       rubMotion, null,
@@ -847,8 +1079,8 @@ function render(now: number) {
       false,
       gazeOffset,
       0,
-      wornHeadphones,
-      musicNow,
+      wornNow,
+      wornNow ? musicNow : undefined,
     );
   } catch (error) {
     (window as any).petError = (error as Error)?.stack || String(error);
@@ -900,15 +1132,21 @@ declare global {
       idleExit: 'headStack' | 'desk' | null;
       music: {
         active: boolean; override: boolean | null; systemPlaying: boolean; systemAvailable: boolean;
-        autoMusic: boolean; amount: number; worn: WornHeadphones;
+        autoMusic: boolean; amount: number; worn: WornHeadphones; monitoring?: boolean;
       };
       accessory: { model: string; color: string };
+      headphones?: {
+        phase: string; desired: boolean; progress: number; transitioning: boolean;
+        visiblyWorn: boolean; model: string;
+      };
+      powerSaving?: boolean;
     };
     petTriggerIdle?: (kind: StageIdleKind) => boolean;
     petSetMusicOverride?: (value: boolean | null) => void;
     petFxStats?: () => {
       drawn: number; skippedForFps: number; hiddenPauses: number;
       targetFps: number; minIntervalMs: number; lastIntervalMs: number; hiddenPaused: boolean;
+      powerSaving?: boolean;
     };
   }
 }
@@ -919,13 +1157,18 @@ window.petSetState = (next: PetState) => {
   Object.assign(state, next);
   state.keys = next.keys ?? state.keys ?? [];
   state.mouseButtons = next.mouseButtons ?? state.mouseButtons ?? emptyMouseButtonDepths;
+  cadence.input();
   if (exitStartedAt === null) {
     const heldBefore = new Set(previousKeys);
     for (const code of state.keys) {
       if (!heldBefore.has(code)) pushKeyProjection(code);
     }
   }
-  if (next.character && next.character !== previousCharacter) publishPanelState();
+  if (next.character && next.character !== previousCharacter) {
+    // v1.36.0：一二 / 布布各自记住配饰；换角色时按新角色配置戴/摘（型号不同先摘后戴）。
+    syncHeadphonePreferences(performance.now(), false);
+    publishPanelState();
+  }
 };
 window.petGetState = () => state;
 window.petGetHands = () => ({
@@ -958,7 +1201,7 @@ window.petGetFx = () => {
       drawn: frameStats.drawn,
       skippedForFps: frameStats.skippedForFps,
       hiddenPauses: frameStats.hiddenPauses,
-      targetFps: FRAME_TARGET_FPS,
+      targetFps: stagePrefs.powerSaving ? 30 : 60,
       lastIntervalMs: frameStats.lastDrawnIntervalMs,
     },
     hiddenPaused,
@@ -970,29 +1213,42 @@ window.petGetFx = () => {
       systemPlaying: systemMusicPlaying,
       systemAvailable: systemMusicAvailable,
       autoMusic: stagePrefs.autoMusic,
+      monitoring: musicMonitoring,
       amount: musicMotion.amount(performance.now()),
-      worn: wornHeadphonesFor(state.character ?? '一二', musicMotion.amount(performance.now()) > 0.001),
+      worn: wornHeadphonesFor(currentCharacterName()),
     },
-    accessory: { model: stagePrefs.accessoryModel, color: stagePrefs.accessoryColor },
+    accessory: { ...accessoryFor(stagePrefs, currentCharacterName() as StageCharacterName) },
+    headphones: {
+      phase: headphones.phase,
+      desired: headphones.desired,
+      progress: headphones.progress,
+      transitioning: headphones.isTransitioning(),
+      visiblyWorn: headphones.isVisiblyWorn(),
+      model: headphones.configuredModel,
+    },
+    powerSaving: stagePrefs.powerSaving,
   };
 };
 window.petTriggerIdle = (kind: StageIdleKind) => {
   if (stagePrefs.gameMode || exitStartedAt !== null) return false;
   if (activeIdle || idleExit) return false;
-  startIdle(kind, performance.now(), true);
-  return true;
+  if (!actionRequiresHeadphonesOff(kind)) headphones.cancelPendingIdle(performance.now());
+  return requestStartIdle(kind, performance.now(), true);
 };
 window.petSetMusicOverride = (value: boolean | null) => {
   musicOverride = value;
+  cadence.input();
+  syncMusicMonitor();
 };
 window.petFxStats = () => ({
   drawn: frameStats.drawn,
   skippedForFps: frameStats.skippedForFps,
   hiddenPauses: frameStats.hiddenPauses,
-  targetFps: FRAME_TARGET_FPS,
-  minIntervalMs: FRAME_MIN_MS,
+  targetFps: stagePrefs.powerSaving ? 30 : 60,
+  minIntervalMs: stagePrefs.powerSaving ? 1000 / 30 : 1000 / 60,
   lastIntervalMs: frameStats.lastDrawnIntervalMs,
   hiddenPaused,
+  powerSaving: stagePrefs.powerSaving,
 });
 window.petReady = true;
 (window as any).petKeyPoint = (code: string, press = 0) => {
@@ -1389,16 +1645,43 @@ window.petInteract = (kind: InteractKind | 'headRub') => {
     return true;
   }
   if (kind === 'listen') {
-    // 菜单里的「听歌律动」：在 手动开 / 跟随检测 之间切换（当前在播或手动开 → 关掉；否则打开）。
-    const currentlyOn = musicOverride === true || (musicOverride === null && systemMusicPlaying && stagePrefs.autoMusic);
-    musicOverride = currentlyOn ? false : true;
-    if (musicOverride && activeIdle && isShortIdle(activeIdle.kind)) wakeFromIdle(true);
+    const now = performance.now();
+    const currentlyOn = musicOverride === true
+      || (musicOverride === null && musicShouldPlay());
+    if (!currentlyOn) {
+      // 手动听歌律动：当前角色没戴耳机时自动选 BearPods Max（随角色默认色）并戴上。
+      const role = currentCharacterName() as StageCharacterName;
+      const choice = accessoryFor(stagePrefs, role);
+      if (choice.model === 'off') {
+        const accessories = {
+          '一二': accessoryFor(stagePrefs, '一二'),
+          '布布': accessoryFor(stagePrefs, '布布'),
+          ...(stagePrefs.accessories ?? {}),
+          [role]: { model: 'airpodsMax' as const, color: '' },
+        };
+        applyStagePrefs({
+          ...stagePrefs,
+          accessories,
+          accessoryModel: 'airpodsMax',
+          accessoryColor: '',
+        }, true);
+      }
+      headphones.cancelPendingIdle(now);
+      musicOverride = true;
+      if (activeIdle && isShortIdle(activeIdle.kind)) wakeFromIdle(true);
+    } else {
+      musicOverride = false;
+    }
+    cadence.input();
+    syncMusicMonitor();
     return true;
   }
   if (kind === 'makeup' && (state.character ?? '一二') !== '一二') return false;
   if (kind === 'nosePick' && (state.character ?? '一二') !== '布布') return false;
   if (activeIdle || idleExit) return false;
-  startIdle(kind as StageIdleKind, performance.now(), true);
+  const now = performance.now();
+  if (!actionRequiresHeadphonesOff(kind as StageIdleKind)) headphones.cancelPendingIdle(now);
+  requestStartIdle(kind as StageIdleKind, now, true);
   return true;
 };
 window.petSetClickThrough = (enabled: boolean) => {
@@ -1416,11 +1699,19 @@ if (typeof document !== 'undefined') {
     hiddenPaused = document.hidden;
     if (!hiddenPaused) {
       frameStats.lastFrameAt = -1;
+      nextSlowFrameAt = 0;
+      cadence.reset();
       lastHandsAt = performance.now();
       lastGazeAt = performance.now();
+      window.petResetInput?.();
     }
+    syncMusicMonitor();
+    syncHeadphonePreferences(performance.now(), false);
   });
 }
+// v1.36.0：启动时按缓存偏好初始化耳机（出场动画期间先暂停，结束后自动戴）。
+syncHeadphonePreferences(performance.now(), true);
+syncMusicMonitor();
 requestAnimationFrame(render);
 
 async function syncStagePrefs(): Promise<void> {
@@ -1437,7 +1728,10 @@ async function syncStagePrefs(): Promise<void> {
     next.layout !== stagePrefs.layout ||
     next.reverse !== stagePrefs.reverse ||
     next.response !== stagePrefs.response ||
-    next.gameMode !== stagePrefs.gameMode
+    next.gameMode !== stagePrefs.gameMode ||
+    next.autoMusic !== stagePrefs.autoMusic ||
+    next.powerSaving !== stagePrefs.powerSaving ||
+    JSON.stringify(next.accessories ?? {}) !== JSON.stringify(stagePrefs.accessories ?? {})
   ) {
     applyStagePrefs(
       {
@@ -1446,6 +1740,11 @@ async function syncStagePrefs(): Promise<void> {
         reverse: next.reverse,
         response: next.response,
         gameMode: next.gameMode,
+        autoMusic: next.autoMusic,
+        powerSaving: next.powerSaving,
+        accessories: next.accessories,
+        accessoryModel: next.accessoryModel,
+        accessoryColor: next.accessoryColor,
       },
       false,
     );
@@ -1487,5 +1786,4 @@ setInterval(() => void syncExitRequest(), 400);
 
 void sampleGaze();
 setInterval(() => void sampleGaze(), 90);
-void pollMusicBridge();
-setInterval(() => void pollMusicBridge(), MUSIC_POLL_MS);
+// v1.36.0：听歌检测改为按需轮询（只在戴着耳机且页面可见时由 syncMusicMonitor 启动）。

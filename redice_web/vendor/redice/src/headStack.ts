@@ -2,9 +2,11 @@ import {
   bubuHead, bubuHeadStrokeClip, colors, drawBearScene, drawBubuEar, ink, outlineWidth,
   sideHead, smile, type Character, type Workstation,
 } from './bearScene';
-import { bell, mix, oval, smoothStep } from './drawUtils';
+import { bell, clipAboveKeyboard, mix, oval, smoothStep } from './drawUtils';
 import { drawFlyingBack, drawFlyingPaw, drawStackPose } from './headStackFrames';
-import type { HeadStackPose } from './headStackMotion';
+import { headphoneFlightMs, type HeadStackPose } from './headStackMotion';
+import { EARPODS_MODEL_ID, type OverEarColor, type WornHeadphones } from './accessories';
+import { drawHeadphoneCups, drawHeadphoneBand } from './overEarHeadphones';
 
 const wallX = 287;
 const restRub = { x: 0, y: 0, amount: 0 };
@@ -216,17 +218,36 @@ function drawVisitor(ctx: CanvasRenderingContext2D, guest: Character, pose: Head
   ctx.restore();
 }
 
-// 叠叠乐以「头顶叠罗汉」的矢量逐帧为主体：起跳/退场继续用舞台的坐姿场景做过渡。
-// v1.35.0：键鼠舞台移植版，暂不联动耳机配饰（不画被拍落的耳机分支）。
+// 先在桌面坐标系裁到键盘后沿，再沿头部坐标让被拍到的一侧先落下。
+function drawFallingHeadphones(
+  ctx: CanvasRenderingContext2D, color: OverEarColor, head: DOMMatrix, t: number, turn: number,
+): void {
+  const shrink = 1 - 0.29 * smoothStep(t / 0.57);
+  ctx.save();
+  clipAboveKeyboard(ctx);
+  ctx.setTransform(head);
+  ctx.translate(122 + 19 * smoothStep(t / 0.42), 94 + 128 * t + 67 * t * t);
+  ctx.rotate(0.38 * smoothStep(t / 0.55));
+  ctx.scale(shrink, shrink);
+  ctx.translate(-122, -94);
+  const spread = 0.75 * bell(t, 0, 0.18, 0.67);
+  drawHeadphoneBand(ctx, color, spread, turn);
+  drawHeadphoneCups(ctx, color, spread, false, turn);
+  ctx.restore();
+}
+
 export function drawHeadStackFrame(
   ctx: CanvasRenderingContext2D, workstation: Workstation, host: Character, pose: HeadStackPose,
+  headphones: WornHeadphones,
 ): void {
+  const wired = headphones === EARPODS_MODEL_ID;
+  const overEar = wired ? null : headphones;
   if (pose.frame !== null) {
-    drawStackPose(ctx, host, pose);
+    drawStackPose(ctx, host, pose, wired);
     return;
   }
 
-  const { peek, jump } = pose;
+  const { peek, jump, swatMs } = pose;
   const air = bell(jump, 0.16, 0.55, 1);
   const pan = smoothStep(jump / 0.45) + 0.22 * air;
   const lean = peek * (1 - smoothStep(jump / 0.88));
@@ -235,10 +256,17 @@ export function drawHeadStackFrame(
   ctx.translate(310, 194 + 155 * pan);
   ctx.scale(zoom, zoom);
   ctx.translate(-310, -194);
-  drawBearScene(ctx, null, null, workstation, host, 'left', restRub, null, undefined,
+  const worn = wired ? pose.impactMs < 0 : swatMs <= 0;
+  const space = overEar ? 1 - smoothStep((swatMs - 90) / (headphoneFlightMs - 90)) : 0;
+  const flinch = overEar ? bell(swatMs, 0, 75, 235) : 0;
+  const head = drawBearScene(ctx, null, null, workstation, host, 'left', restRub, null, undefined,
     1 - smoothStep(jump / 0.55), null, false,
-    { x: 18 * lean, y: -8 * Math.sin(Math.PI * jump) });
+    { x: 18 * lean, y: -8 * Math.sin(Math.PI * jump) },
+    0, worn ? headphones : null, undefined);
+  if (overEar && swatMs > 0 && swatMs < headphoneFlightMs) {
+    drawFallingHeadphones(ctx, overEar, head.transform, swatMs / headphoneFlightMs, 0.9 * lean);
+  }
   ctx.restore();
   drawStackPose(ctx, host, pose);
-  drawVisitor(ctx, host === '一二' ? '布布' : '一二', pose, false);
+  drawVisitor(ctx, host === '一二' ? '布布' : '一二', pose, overEar !== null);
 }

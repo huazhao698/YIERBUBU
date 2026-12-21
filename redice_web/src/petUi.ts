@@ -4,7 +4,7 @@ import {
   defaultLook, KEYBOARD_STYLE_LABELS, MOUSE_FINISH_LABELS, MOUSE_TONE_LABELS,
   type KeyboardLook, type LookSettings,
 } from './look';
-import { clampScale, STAGE_SCALES, STAGE_SCALE_MAX, STAGE_SCALE_MIN, type StagePrefs, type StageAccessoryModel } from './stagePrefs';
+import { accessoryFor, clampScale, STAGE_SCALES, STAGE_SCALE_MAX, STAGE_SCALE_MIN, type StagePrefs, type StageAccessoryModel } from './stagePrefs';
 import {
   AIRPODS_MAX_COLORS, BEIHAI_BEAR_COLORS,
 } from '../vendor/redice/src/accessories';
@@ -214,6 +214,13 @@ export function setupPetUi({
                 </div>
                 <button type="button" class="pet-switch" data-switch="game" role="switch"></button>
               </div>
+              <div class="pet-setting-line">
+                <div class="pet-setting-copy">
+                  <b>省电模式</b>
+                  <p>常规渲染降到 30fps、深睡待机 8fps，并降低听歌检测频率；画面更省电，手感略低一档。</p>
+                </div>
+                <button type="button" class="pet-switch" data-switch="powerSaving" role="switch"></button>
+              </div>
             </div>
           </section>
           <section>
@@ -240,21 +247,21 @@ export function setupPetUi({
             <p class="pet-hint">固定档位、滑杆和数字输入三向同步；窗口从中心缩放并自动夹在当前屏幕内。</p>
           </section>
           <section>
-            <h4>耳机配饰与听歌律动 <span>v1.35 新玩法</span></h4>
+            <h4>耳机配饰与听歌律动 <span>v1.36 按角色记忆</span></h4>
             <div class="pet-card">
-              <div class="pet-sub-label">常驻配饰</div>
+              <div class="pet-sub-label">常驻配饰 <em data-accessory-role></em></div>
               <div class="pet-chip-row" data-row="accessoryModel"></div>
               <div class="pet-sub-label">配饰配色</div>
               <div class="pet-chip-row" data-row="accessoryColor"></div>
               <div class="pet-setting-line">
                 <div class="pet-setting-copy">
                   <b>听歌自动摇摆</b>
-                  <p>检测到系统正在播放音乐时戴上耳机跟着节拍摇摆；关闭后仍可从互动菜单「🎧 听歌律动」手动开启。</p>
+                  <p>检测到受支持的音乐播放器正在放歌、且当前角色戴着耳机时，跟着节拍摇摆；关闭后仍可从互动菜单「🎧 听歌律动」手动开启。</p>
                 </div>
                 <button type="button" class="pet-switch" data-switch="autoMusic" role="switch"></button>
               </div>
             </div>
-            <p class="pet-hint">配饰：BearPods Max（6 色）/ BearPods（EarPods）/ 北海巨熊（4 色）。选「关闭（听歌时自动戴）」时平时不戴，听歌律动会自动戴上默认配色的 BearPods Max。</p>
+            <p class="pet-hint">配饰：BearPods Max（6 色）/ BearPods（EarPods）/ 北海巨熊（4 色）；一二和布布分别记住自己的型号与配色。选「关闭」时平时不戴耳机，也不会跟随系统音乐自动摇摆。</p>
           </section>
           <p class="pet-hint">右键菜单和本设置页都是独立窗口：可以拖到舞台范围之外，不会被舞台窗口裁剪。</p>
         </div>
@@ -407,6 +414,8 @@ export function setupPetUi({
     button.addEventListener('click', () => {
       window.petSetState?.({ character: role });
       refreshRole();
+      refreshControls();
+      rebuildAccessoryRows();
       toast(`已切换到${role}`);
     });
     roleRow.appendChild(button);
@@ -418,6 +427,7 @@ export function setupPetUi({
   const responseSwitch = settings.querySelector<HTMLButtonElement>('[data-switch="response"]')!;
   const clickSwitch = settings.querySelector<HTMLButtonElement>('[data-switch="click"]')!;
   const gameSwitch = settings.querySelector<HTMLButtonElement>('[data-switch="game"]')!;
+  const powerSavingSwitch = settings.querySelector<HTMLButtonElement>('[data-switch="powerSaving"]')!;
   const autoMusicSwitch = settings.querySelector<HTMLButtonElement>('[data-switch="autoMusic"]')!;
 
   stageSwitch.addEventListener('click', () => {
@@ -459,14 +469,39 @@ export function setupPetUi({
     refreshControls();
     toast(autoMusic ? '听歌自动摇摆已开启' : '听歌自动摇摆已关闭（仍可手动开启听歌律动）');
   });
+  powerSavingSwitch.addEventListener('click', () => {
+    const powerSaving = !readStage().powerSaving;
+    applyStagePrefs({ ...readStage(), powerSaving });
+    refreshControls();
+    toast(powerSaving ? '省电模式已开启：30fps / 待机 15fps / 深睡 8fps' : '省电模式已关闭：恢复 60fps');
+  });
 
   const accessoryModelRow = settings.querySelector<HTMLElement>('[data-row="accessoryModel"]')!;
   const accessoryColorRow = settings.querySelector<HTMLElement>('[data-row="accessoryColor"]')!;
+  const accessoryRoleLabel = settings.querySelector<HTMLElement>('[data-accessory-role]')!;
   const accessoryModelLabels: Record<StageAccessoryModel, string> = {
-    off: '关闭（听歌时自动戴）',
+    off: '关闭',
     airpodsMax: 'BearPods Max',
     earPods: 'BearPods（EarPods）',
     beihaiBear: '北海巨熊',
+  };
+  const saveAccessoryChoice = (patch: Partial<{ model: StageAccessoryModel; color: string }>) => {
+    const current = readStage();
+    const role = roleName();
+    const choice = { ...accessoryFor(current, role), ...patch };
+    const accessories = {
+      '一二': accessoryFor(current, '一二'),
+      '布布': accessoryFor(current, '布布'),
+      ...(current.accessories ?? {}),
+      [role]: choice,
+    };
+    applyStagePrefs({
+      ...current,
+      accessories,
+      // 旧字段跟随当前角色，兼容旧版读取与打包自检。
+      accessoryModel: choice.model,
+      accessoryColor: choice.color,
+    });
   };
   const accessoryColorEntries = (model: StageAccessoryModel) => {
     if (model === 'airpodsMax') return AIRPODS_MAX_COLORS.map(c => ({ value: c.id as string, label: c.label }));
@@ -475,32 +510,35 @@ export function setupPetUi({
   };
   const rebuildAccessoryRows = () => {
     const current = readStage();
+    const role = roleName();
+    const choice = accessoryFor(current, role);
+    accessoryRoleLabel.textContent = `（当前：${role}）`;
     makeChips(
       accessoryModelRow,
       (Object.keys(accessoryModelLabels) as StageAccessoryModel[])
         .map(value => ({ value, label: accessoryModelLabels[value] })),
-      value => value === current.accessoryModel,
+      value => value === choice.model,
       value => {
         // 切型号时配色 id 不通用（Max 6 色 / 北海巨熊 4 色），回到「随角色默认」。
-        applyStagePrefs({ ...readStage(), accessoryModel: value, accessoryColor: '' });
+        saveAccessoryChoice({ model: value, color: '' });
         refreshControls();
         rebuildAccessoryRows();
-        toast(`常驻配饰：${accessoryModelLabels[value]}`);
+        toast(`${role}常驻配饰：${accessoryModelLabels[value]}`);
       },
     );
-    const colorEntries = accessoryColorEntries(current.accessoryModel);
+    const colorEntries = accessoryColorEntries(choice.model);
     if (!colorEntries.length) {
       accessoryColorRow.innerHTML = '<span class="pet-hint">该配饰不需要额外配色选择。</span>';
     } else {
       makeChips(
         accessoryColorRow,
         [
-          { value: '', label: current.accessoryModel === 'beihaiBear' ? '随角色（一二粉 / 布布黑）' : '随角色默认' },
+          { value: '', label: choice.model === 'beihaiBear' ? '随角色（一二粉 / 布布黑）' : '随角色默认' },
           ...colorEntries,
         ],
-        value => value === current.accessoryColor,
+        value => value === choice.color,
         value => {
-          applyStagePrefs({ ...readStage(), accessoryColor: value });
+          saveAccessoryChoice({ color: value });
           refreshControls();
           rebuildAccessoryRows();
         },
@@ -631,12 +669,14 @@ export function setupPetUi({
     switchState(responseSwitch, currentStage.response);
     switchState(clickSwitch, currentStage.clickThrough);
     switchState(gameSwitch, currentStage.gameMode);
+    switchState(powerSavingSwitch, currentStage.powerSaving);
     switchState(autoMusicSwitch, currentStage.autoMusic);
+    const accessoryNow = accessoryFor(currentStage, roleName());
     accessoryModelRow?.querySelectorAll<HTMLButtonElement>('.pet-chip').forEach(chip => {
-      chip.classList.toggle('active', chip.dataset.value === currentStage.accessoryModel);
+      chip.classList.toggle('active', chip.dataset.value === accessoryNow.model);
     });
     accessoryColorRow?.querySelectorAll<HTMLButtonElement>('.pet-chip').forEach(chip => {
-      chip.classList.toggle('active', chip.dataset.value === currentStage.accessoryColor);
+      chip.classList.toggle('active', chip.dataset.value === accessoryNow.color);
     });
 
     const pills: Record<string, { on: boolean; text: string }> = {
@@ -1123,6 +1163,7 @@ export function setupPetUi({
       look = loadLook();
       refreshRole();
       refreshSkins();
+      rebuildAccessoryRows();
       refreshControls();
     },
   };

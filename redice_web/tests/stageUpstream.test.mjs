@@ -121,3 +121,83 @@ test('听歌律动：musicPose 有限且 amount=0 归零；MusicMotion 淡入淡
   assert.equal(m.active, false);
   assert.equal(m.amount(5000), 0);
 });
+
+const hpMod = await load('headphoneState.ts');
+const rcMod = await load('renderCadence.ts');
+
+test('v1.36 耳机状态机：戴上→常驻→换型号先摘后戴→退出排队摘完', () => {
+  const hp = new hpMod.HeadphoneController();
+  hp.initFromPreference(true, 0, false, null, 'bearPodsMax');
+  assert.equal(hp.phase, 'puttingOn');
+  let r = hp.advance(500);
+  assert.equal(r.changed, false);
+  assert.ok(hp.progress > 0 && hp.progress < 1);
+  r = hp.advance(1900);
+  assert.equal(r.changed, true);
+  assert.equal(hp.phase, 'wearing');
+  assert.equal(hp.frameState().kind, 'wearing');
+  assert.equal(hp.isVisiblyWorn(), true);
+
+  // 换型号：旧型号先摘下，摘完之前保持旧外观，之后自动戴新型号。
+  hp.configuredModel = 'earPods';
+  hp.setDesired(true, 2000, false);
+  assert.equal(hp.phase, 'takingOff');
+  assert.equal(hp.frameState().model, undefined);
+  r = hp.advance(2000 + hpMod.HEADPHONE_TAKE_OFF_MS + 10);
+  assert.equal(r.changed, true);
+  assert.equal(hp.phase, 'off');
+  // 主循环在摘完后走 onBlockerFinished，自动按新配置戴回。
+  assert.equal(hp.onBlockerFinished(2000 + hpMod.HEADPHONE_TAKE_OFF_MS + 20, false), true);
+  assert.equal(hp.phase, 'puttingOn');
+  assert.equal(hp.frameState().model, 'earPods');
+  r = hp.advance(2000 + hpMod.HEADPHONE_TAKE_OFF_MS + hpMod.EARPODS_PUT_ON_MS + 40);
+  assert.equal(hp.phase, 'wearing');
+  assert.equal(hp.frameState().model, 'earPods');
+
+  // 退出：要求摘完再退，requestTakeOffFor 返回 true 并把 exit 作为 readyAction 交回。
+  const exitReq = hp.requestTakeOffFor({ kind: 'exit' }, 10000);
+  assert.equal(exitReq, true);
+  r = hp.advance(10000 + hpMod.EARPODS_TAKE_OFF_MS + 50);
+  assert.equal(r.changed, true);
+  assert.deepEqual(r.readyAction, { kind: 'exit' });
+  assert.equal(hp.phase, 'off');
+});
+
+test('v1.36 耳机状态机：需摘耳机动作可取消自动待机 / 叠叠乐由同伴拍飞不先摘', () => {
+  const hp = new hpMod.HeadphoneController();
+  hp.initFromPreference(true, 0, false, null, 'bearPodsMax');
+  hp.advance(2000);
+  assert.equal(hp.phase, 'wearing');
+  assert.equal(hp.requestTakeOffFor({ kind: 'idle', idleKind: 'headStack', manual: false }, 2100), false);
+  assert.equal(hp.phase, 'wearing');
+  assert.equal(hp.requestTakeOffFor({ kind: 'idle', idleKind: 'sleep', manual: false }, 2200), true);
+  assert.equal(hp.phase, 'takingOff');
+  assert.equal(hp.cancelAutoPending(2300), true);
+  assert.equal(hp.pending, null);
+  const r = hp.advance(2200 + hpMod.HEADPHONE_TAKE_OFF_MS + 10);
+  assert.equal(r.readyAction, null);
+  // 取消后在 23% 进度处反向戴回，1.5 秒内回到 wearing。
+  assert.ok(['puttingOn', 'wearing'].includes(hp.phase));
+  hp.advance(2300 + hpMod.HEADPHONE_PUT_ON_MS + 50);
+  assert.equal(hp.phase, 'wearing');
+  assert.equal(hpMod.actionRequiresHeadphonesOff('headStack'), true);
+  assert.equal(hpMod.actionRequiresHeadphonesOff('yoga'), false);
+  assert.equal(hpMod.actionRequiresHeadphonesOff('sleep'), true);
+});
+
+test('v1.36 渲染节奏：60/30 fps 闸门、新输入立即放行、省电与睡眠间隔', () => {
+  const c = new rcMod.MotionCadence();
+  assert.equal(c.due(0, false), true);
+  assert.equal(c.due(8, false), false);
+  assert.equal(c.due(16.7, false), true);
+  c.input();
+  assert.equal(c.due(18, false), true);
+  c.reset();
+  assert.equal(c.due(100, true), true);
+  assert.equal(c.due(116, true), false);
+  assert.equal(c.due(134, true), true);
+  assert.equal(rcMod.idleInterval(67, false, false), 67);
+  assert.equal(rcMod.idleInterval(67, false, true), 67);
+  assert.equal(rcMod.idleInterval(67, true, false), 67);
+  assert.equal(rcMod.idleInterval(67, true, true), 125);
+});
