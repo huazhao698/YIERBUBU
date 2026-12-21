@@ -4,18 +4,18 @@
 
 [简体中文](README.md) · **English**
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo & Yier Desktop Pet v1.36.0" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo & Yier Desktop Pet v1.37.0" width="100%">
 
 <h1>NoNo ♥ Yier Desktop Pet</h1>
 
 ### A little desktop companion that truly sits beside you — while you work, think, or just take a break.
 
 No installation, no setup — double-click `YIERBUBU.exe` and you're done.<br>
-Yier and Bubu will nuzzle your mouse, type along with your keyboard, and quietly keep you company in a corner of your screen.
+Yier and Bubu will nuzzle your mouse, type along with your keyboard, and quietly keep you company in a corner of your screen — and on the Keyboard Stage they can also drink **Cola**, eat a **Cookie**, sip boba, nibble a drumstick, or put on headphones and sway to music.
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-Current version **v1.36.0** · Dec 21, 2026
+Current version **v1.37.0** · Dec 22, 2026
 
 ### [⬇ Download YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -304,7 +304,7 @@ Quitting plays the full "kick off work" exit animation before the pet actually l
 | Item | Details |
 |---|---|
 | Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| Current version | v1.36.0 |
+| Current version | v1.37.0 |
 | OS | Windows 10 / 11 (64-bit) |
 | Installation | None — just double-click to run |
 | Data location | `%APPDATA%\BubuYier` — assets and config are directly editable |
@@ -345,7 +345,7 @@ Make sure "Click-through" is off. When enabled, mouse events pass straight to th
 v1.23.1 fixes the blank About page and modal lock-up. If you still hit it, end any leftover process and reopen.
 
 **Colors didn't change after switching skins?**  
-Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.36.0.
+Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.37.0.
 
 **Can I use my own images?**  
 Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF files into `表情包库/静态`, `表情包库/动态`, or `插画库`, then click "Refresh Asset Library".

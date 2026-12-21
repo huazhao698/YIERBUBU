@@ -1,5 +1,16 @@
 # 更新日志
 
+## v1.37.0（2026-12-22）
+
+### 键鼠舞台回补上游 RedIce007/YIERBUBU 新动作：喝可乐、吃饼干（本地预演版）
+
+- **新增道具动作**：从上游 `origin/main`（commit `7648873` 喝可乐、`48cefa3` 吃饼干）取回 `redice_web/vendor/redice/src/cola.ts`（11,670 B）与 `cookie.ts`（10,894 B），原样放入本 fork vendor 目录。
+- **vendor 接线**：`drawUtils.ts` 新增 `appendRoundRect` / `fillRoundRect`（带 `ctx.roundRect` 回落）；`drumstick.ts` 导出 `ChewMouthPose / ChewCrumbsPose` 并开放 `drawDrumstickMouth / drawDrumstickCrumbs` 供饼干复用；`idleActions.ts` 增加 `cola / cookie` 的 `deskIdleEnterMs`、`BearIdlePose`、`deskIdlePoseAt`、`deskIdleExitPoseAt` 分支；`bearScene.ts` 接入可乐吸管/眯眼/斜眉/脸颊内收与饼干咀嚼/鼓腮/碎屑/巧克力豆绘制，保持本 fork `drawBobaCupAndArms` 5 参数签名不变。两项动作均不要求摘耳机（`actionRequiresHeadphonesOff` 为 false）。
+- **前端与菜单**：`src/main.ts` 的 `InteractKind`、`interactMs`、`shortIdleActions` 加入 `cola`（6860 ms，权重 2）与 `cookie`（5930 ms，权重 2）；`src/petUi.ts` 舞台互动菜单「吃喝玩乐」新增「🍪 吃饼干」「🥤 喝可乐」，经 `bubu-command` 事件与 `petInteract` 打通；`redice_web/dist` 已重新构建。
+- **测试**：`redice_web/tests/stageUpstream.test.mjs` 新增 v1.37 两项（cola 0..总时长扫参、cookie 咀嚼步进覆盖 {0,1,2,3}、退场与二次触发），Node 测试 19/19 pass；新增 `tests/test_v137_stage_upstream.py`，Playwright 实渲染等待入场动画结束后取基线，全画布（1200×1000）校验可乐红罐（>1000 像素）/饼干焦糖色（>1000 像素）道具像素、动作期间画面差异、结束后道具收起与可重复触发。
+- **许可与文档**：`THIRD_PARTY_LICENSES.md` 增列 `cola.ts` / `cookie.ts`、上游 commit `7648873` 与 `48cefa3` 及喝可乐/吃饼干移植说明；README / README_EN / `docs/架构说明.md` / `docs/启动问题说明.md` / `docs/最终检查.md` 同步 v1.37.0，`selftest_exe.py` 的 `s_stage_fx` 标记加入「吃饼干」「喝可乐」。
+- **外壳重建与发布**：已把舞台源码推送仓库 `main`（commit `9e21d31`），GitHub Actions `build-stage.yml` run `50865833163` 重建 Tauri 外壳（6,770,688 B / SHA256 `5fff593c4dd2035320523077ca1739eb3457eb24252f04b619bb8bf6056053b5`，内嵌 v1.37.0 dist）并写入 `build_info.json`；随后本地重打双版 EXE，经全量测试与自检后发布 v1.37.0。
+
 ## v1.36.0（2026-12-21）
 
 ### 键鼠舞台真正对齐上游 RedIce007/YIERBUBU `38cd64b`
