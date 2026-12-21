@@ -205,6 +205,7 @@ test('v1.36 渲染节奏：60/30 fps 闸门、新输入立即放行、省电与�
 
 const colaMod = await load('cola.ts');
 const cookieMod = await load('cookie.ts');
+const switchPosesMod = await load('switchPoses.ts');
 
 test('v1.37 喝可乐：时长 6860ms、姿态字段全程有限、吸吮与退场有界', () => {
   assert.equal(colaMod.colaEnterMs, 1100);
@@ -265,4 +266,18 @@ test('v1.37 吃饼干：时长 5930ms、姿态全程有限、咀嚼步进与退�
   }
   assert.equal(cookieMod.cookieExitPoseAt(2000, from), null);
   assert.equal(hpMod.actionRequiresHeadphonesOff('cookie'), false, '戴耳机也可以吃饼干');
+});
+test('v1.37.1 换班交接：七组矢量姿态序列（两跳/击掌/走路/离场）可解析且有界', () => {
+  for (const name of ['yierHop', 'bubuHop', 'handoff', 'yierWalk', 'bubuWalk', 'yierLeave', 'bubuLeave']) {
+    const seq = switchPosesMod[name];
+    assert.ok(seq && typeof seq.get === 'function', `${name} 应为姿态序列`);
+    assert.ok(seq.length >= 6, `${name} 帧数过少: ${seq.length}`);
+    for (const index of [0, Math.floor(seq.length / 2), seq.length - 1]) {
+      const pose = seq.get(index);
+      assert.ok(pose && pose.outline, `${name}#${index} 缺少轮廓路径`);
+      assert.ok(Number.isFinite(pose.shadeY ?? 0));
+    }
+  }
+  assert.ok(switchPosesMod.handoff.length >= 12, '击掌交接序列太短');
+  assert.ok(switchPosesMod.yierLeave.length >= 8 && switchPosesMod.bubuLeave.length >= 8);
 });

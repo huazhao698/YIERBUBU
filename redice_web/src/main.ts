@@ -4,6 +4,8 @@ import {
 } from '../vendor/redice/src/bearScene';
 import { drawEntrance, entranceMs } from '../vendor/redice/src/entrance';
 import { drawExit, exitMs, releaseExitBuffer } from '../vendor/redice/src/exit';
+// v1.37.1：从 RedIce007/YIERBUBU 上游回补的矢量换班交接动画（离席、两跳入场、击掌、走回座位）。
+import { characterSwitchMs, drawCharacterSwitch } from '../vendor/redice/src/characterSwitch';
 import {
   addStageKeyProjection, clearStageKeyProjections, drawStageKeyProjections, summarizeProjections,
   syncStageHeld, type StageKeyProjection,
@@ -163,6 +165,7 @@ function isHiddenNow(): boolean {
 
 function isHeadphonePutOnBlocked(now: number): boolean {
   return isHiddenNow() || entranceStartedAt !== null || activeIdle !== null || idleExit !== null
+    || characterSwitch !== null || selectedCharacter !== (state.character ?? '一二')
     || exitStartedAt !== null || rubMotionActive(now) > 0.01 || pendingSleep;
 }
 
@@ -272,6 +275,10 @@ const frameStats = {
 let hiddenPaused = typeof document !== 'undefined' ? document.hidden : false;
 const HEAD_RUB_MS = 1650;
 let entranceStartedAt = performance.now();
+// v1.37.1：selectedCharacter 是面板/宿主最后一次选择的目标，state.character 是当前画面上站着的角色。
+// 两者不一致时由 updateCharacterSwitch 先摘耳机、再播完整换班动画，播完才让新角色接管舞台。
+let selectedCharacter: Character = state.character ?? '一二';
+let characterSwitch: { to: Character; startedAt: number } | null = null;
 // v1.36.0：耳机完整佩戴状态机（戴/摘过渡、换型号先摘后戴、动作前自动摘、退场前摘下）。
 const headphones = new HeadphoneController();
 // 渲染节奏：常规 60fps / 省电 30fps；待机与深睡按 idleInterval 降频。
@@ -302,7 +309,7 @@ let musicMonitoring = false;
 let musicPollTimer = 0;
 let musicPollBusy = false;
 const MUSIC_POLL_MS = 350;
-const MUSIC_BRIDGE_URL = 'http://127.0.0.1:47321/music';
+const MUSIC_BRIDGE_URL = 'http://localhost:47321/music';
 
 async function pollMusicBridge(): Promise<void> {
   if (musicPollBusy) return;
@@ -379,6 +386,7 @@ function musicPoseNow(now: number, character: Character): { pose?: MusicPose; wo
   const want = musicShouldPlay() && worn !== null;
   // 待机/互动/入场/退场期间不摇摆（与上游 canSway 门控一致），但节拍计时继续走，恢复时不跳相位。
   const canSway = want && !activeIdle && !idleExit && entranceStartedAt === null
+    && characterSwitch === null && selectedCharacter === (state.character ?? '一二')
     && exitStartedAt === null && rubMotionActive(now) < 0.01;
   musicMotion.setActive(want, now);
   const amount = canSway ? musicMotion.amount(now) : 0;
@@ -421,7 +429,9 @@ async function sampleGaze(): Promise<void> {
 function gazeOffsetNow(now: number): { x: number; y: number } | undefined {
   const dt = Math.min(0.1, Math.max(0, (now - lastGazeAt) / 1000));
   lastGazeAt = now;
-  const active = exitStartedAt === null && !activeIdle && !idleExit && Boolean(window.petKeyLinkEnabled?.());
+  const active = exitStartedAt === null && characterSwitch === null
+    && selectedCharacter === (state.character ?? '一二') && !activeIdle && !idleExit
+    && Boolean(window.petKeyLinkEnabled?.());
   const next = stepGaze(gazeSmooth, gazeTarget, gazeSampled, dt, active);
   gazeSmooth.x = next.x;
   gazeSmooth.y = next.y;
@@ -431,7 +441,8 @@ function gazeOffsetNow(now: number): { x: number; y: number } | undefined {
 }
 
 function pushKeyProjection(code: string): void {
-  if (exitStartedAt !== null) return;
+  if (exitStartedAt !== null || characterSwitch !== null) return;
+  if (selectedCharacter !== (state.character ?? '一二')) return;
   if (!window.petKeyLinkEnabled?.()) return;
   const key = keyForCode(code, layout);
   if (!key) return;
@@ -455,6 +466,15 @@ function finishExit(): void {
 function beginExit(afterHeadphoneTakeOff = false): void {
   if (exitStartedAt !== null) return;
   const now = performance.now();
+  // 换班途中收到退出请求：直接把舞台交由最新选择的角色，再播「蹬桌下班」。
+  if (characterSwitch !== null || selectedCharacter !== (state.character ?? '一二')) {
+    characterSwitch = null;
+    if (selectedCharacter !== (state.character ?? '一二')) {
+      state.character = selectedCharacter;
+      syncHeadphonePreferences(now, false);
+    }
+    resetHandsSoft();
+  }
   if (!afterHeadphoneTakeOff) {
     // 戴着耳机时先完成摘下过渡，再播「蹬桌下班」退场动画。
     if (headphones.requestTakeOffFor({ kind: 'exit' }, now)) {
@@ -525,14 +545,19 @@ const shortIdleActions: Record<ShortIdleKind, {
 };
 const shortIdleKinds = Object.keys(shortIdleActions) as ShortIdleKind[];
 
-type IdleExit = { kind: 'desk'; at: number; from: StageDeskPose; manual?: boolean };
+type IdleExit =
+  | { kind: 'desk'; at: number; from: StageDeskPose; manual?: boolean }
+  | { kind: 'fishing'; at: number; elapsedMs: number };
+const fishingExitMs = 1_340;
 let activeIdle: { kind: StageIdleKind; startedAt: number; manual?: boolean } | null = null;
 let idleExit: IdleExit | null = null;
 let pendingSleep = false;
 let lastActivityAt = performance.now();
 let lastLongIdle: 'fishing' | 'phone' | null = null;
 let lastShortIdleEndedAt = -Infinity;
-let shortIdleNextAt = performance.now() + randomShortIdleDelay();
+// 对齐上游：每个空闲周期只掷一次骰子，未命中就等下一次真实键鼠活动。
+let shortIdleDelayMs = randomShortIdleDelay();
+let shortIdleAttemptedForAt = -Infinity;
 
 function pickShortIdle(character: Character): ShortIdleKind {
   const available = shortIdleKinds.filter(kind => {
@@ -573,7 +598,8 @@ function stepHands(now: number): {
   const dt = Math.min(0.05, Math.max(0, (now - lastHandsAt) / 1000));
   lastHandsAt = now;
   // 待机/互动/入场演出期间不让键盘输入抢走手臂，动作收完后自然接回。
-  if (activeIdle || idleExit || entranceStartedAt !== null || !window.petKeyLinkEnabled?.()) {
+  if (activeIdle || idleExit || entranceStartedAt !== null || characterSwitch !== null
+    || selectedCharacter !== (state.character ?? '一二') || !window.petKeyLinkEnabled?.()) {
     resetHandsSoft(dt);
     return { left: null, right: null, pressDepths: new Map() };
   }
@@ -616,7 +642,7 @@ function currentDeskIdleAt(now: number): StageDeskPose | null {
     }
     return deskIdlePoseAt(activeIdle.kind as any, now - activeIdle.startedAt, character);
   }
-  if (idleExit) {
+  if (idleExit?.kind === 'desk') {
     if (idleExit.from.kind === 'headStack') {
       const pose = headStackExitPoseAt(idleExit.from.pose, now - idleExit.at);
       if (!pose) {
@@ -633,9 +659,19 @@ function currentDeskIdleAt(now: number): StageDeskPose | null {
 }
 
 function fishingMotionAt(now: number): { elapsedMs: number; amount: number } | null {
-  if (activeIdle?.kind !== 'fishing') return null;
-  const elapsedMs = now - activeIdle.startedAt;
-  return { elapsedMs, amount: Math.min(1, elapsedMs / fishingEnterMs) };
+  if (activeIdle?.kind === 'fishing') {
+    const elapsedMs = now - activeIdle.startedAt;
+    return { elapsedMs, amount: Math.min(1, elapsedMs / fishingEnterMs) };
+  }
+  if (idleExit?.kind !== 'fishing') return null;
+  // 上游 1.34 秒的收竿/转椅归位：保留当前帧，随余量把整体姿态平滑收回到坐姿。
+  const remaining = 1 - (now - idleExit.at) / fishingExitMs;
+  if (remaining <= 0) {
+    idleExit = null;
+    return null;
+  }
+  const { elapsedMs } = idleExit;
+  return { elapsedMs, amount: Math.min(1, elapsedMs / fishingEnterMs) * remaining };
 }
 
 function pickLongIdle(now: number): IdleKind {
@@ -649,7 +685,8 @@ function pickLongIdle(now: number): IdleKind {
 }
 
 function nextShortIdleAt(): number {
-  return Math.max(shortIdleNextAt, lastShortIdleEndedAt + shortIdleCooldownMs);
+  if (shortIdleAttemptedForAt === lastActivityAt) return Infinity;
+  return Math.max(lastActivityAt + shortIdleDelayMs, lastShortIdleEndedAt + shortIdleCooldownMs);
 }
 
 function startIdle(kind: StageIdleKind, now: number, manual = false): void {
@@ -681,9 +718,11 @@ function advanceHeadphones(now: number): void {
       beginExit(true);
       return;
     }
-    if (readyAction.kind === 'idle' && !isHiddenNow()) {
+    if (readyAction.kind === 'idle' && !isHiddenNow()
+      && characterSwitch === null && selectedCharacter === (state.character ?? '一二')) {
       startIdle(readyAction.idleKind, now, readyAction.manual);
     }
+    // characterSwitch 由 updateCharacterSwitch 在下一帧按最新选择启动换班动画。
   }
   if (headphones.onBlockerFinished(now, isHeadphonePutOnBlocked(now))) {
     cadence.input();
@@ -697,9 +736,9 @@ function beginIdleExit(now: number, queueSleep = false, keepManual = true): void
   const manual = keepManual && Boolean(activeIdle.manual);
   if (isShortIdle(activeIdle.kind)) lastShortIdleEndedAt = now;
   if (activeIdle.kind === 'fishing') {
-    // 摸鱼是独立工位演出，没有可复用的收尾姿态，直接切回坐姿。
+    // 收竿回位：保留当前帧并从当前展开量平滑收回坐姿（不再瞬间硬切）。
+    idleExit = { kind: 'fishing', at: now, elapsedMs };
     activeIdle = null;
-    idleExit = null;
     pendingSleep = queueSleep;
     return;
   }
@@ -718,13 +757,15 @@ function beginIdleExit(now: number, queueSleep = false, keepManual = true): void
 }
 
 function isManualInteractionActive(): boolean {
-  return Boolean(activeIdle?.manual || (idleExit?.manual));
+  // 手动短互动（喝茶/叠叠乐等）有固定时长，期间不被输入打断；
+  // 手动摸鱼/趴睡/玩手机是开放式长待机，真实键鼠输入必须能把它们唤醒。
+  return Boolean((activeIdle?.manual && isShortIdle(activeIdle.kind)) || (idleExit?.kind === 'desk' && idleExit.manual));
 }
 
 function wakeFromIdle(force = false): void {
   const now = performance.now();
   lastActivityAt = now;
-  shortIdleNextAt = now + randomShortIdleDelay();
+  shortIdleDelayMs = randomShortIdleDelay();
   if (!force && headphones.cancelAutoPending(now)) {
     // 自动待机刚触发摘耳机，用户就恢复键鼠活动：取消排队并反向戴回。
     cadence.input();
@@ -742,11 +783,58 @@ function markActivity(force = false): void {
   wakeFromIdle(force);
 }
 
+function selectCharacter(next: Character): void {
+  if (selectedCharacter === next) return;
+  const now = performance.now();
+  selectedCharacter = next;
+  // 与上游 selectCharacter 一致：先收掉出场/待机/揉头与按键投影，再在后续帧里走换班或摘耳机。
+  if (entranceStartedAt !== null) entranceStartedAt = null;
+  lastActivityAt = now;
+  shortIdleDelayMs = randomShortIdleDelay();
+  pendingSleep = false;
+  rubStartedAt = -Infinity;
+  if (activeIdle) beginIdleExit(now, false, false);
+  clearStageKeyProjections(canvasProjections);
+  window.petResetInput?.();
+  resetHandsSoft();
+  cadence.input();
+  publishPanelState();
+}
+
+function updateCharacterSwitch(now: number): void {
+  const displayed = state.character ?? '一二';
+  if (characterSwitch === null && selectedCharacter === displayed) return;
+
+  if (characterSwitch && now - characterSwitch.startedAt >= characterSwitchMs) {
+    state.character = characterSwitch.to;
+    characterSwitch = null;
+    // 新角色站定后按它自己的配饰配置重新戴耳机；未戴耳机时不会插入额外过渡。
+    syncHeadphonePreferences(now, false);
+    publishPanelState();
+    cadence.input();
+  }
+  // 快速来回切换：先完整送走当前换班，再继续最后一次选择。
+  if (!characterSwitch && selectedCharacter !== (state.character ?? '一二')) {
+    if (currentDeskIdleAt(now) || fishingMotionAt(now)) return;
+    if (headphones.pending?.kind === 'characterSwitch') return;
+    if (headphones.requestTakeOffFor({ kind: 'characterSwitch' }, now)) {
+      cadence.input();
+      return;
+    }
+    characterSwitch = { to: selectedCharacter, startedAt: now };
+    clearStageKeyProjections(canvasProjections);
+    resetHandsSoft();
+    cadence.input();
+  }
+}
+
 function updateIdle(now: number): void {
   if (entranceStartedAt !== null) {
     if (now - entranceStartedAt >= entranceMs) entranceStartedAt = null;
     else return;
   }
+  // 换班/待切换期间不排新待机，也不启动排队中的趴睡。
+  if (characterSwitch !== null || selectedCharacter !== (state.character ?? '一二')) return;
   if (pendingSleep && !activeIdle && !idleExit) {
     pendingSleep = false;
     requestStartIdle('sleep', now);
@@ -757,10 +845,10 @@ function updateIdle(now: number): void {
       return;
     }
     if (now >= nextShortIdleAt()) {
+      shortIdleAttemptedForAt = lastActivityAt;
+      shortIdleDelayMs = randomShortIdleDelay();
       if (Math.random() < shortIdleTriggerChance) {
         requestStartIdle(pickShortIdle(state.character ?? '一二'), now);
-      } else {
-        shortIdleNextAt = now + randomShortIdleDelay();
       }
       return;
     }
@@ -945,8 +1033,8 @@ function drawWheelFx(now: number): void {
 
 function frameIntervalFor(now: number): number {
   const lowPower = stagePrefs.powerSaving;
-  if (headphones.isTransitioning() || entranceStartedAt !== null || exitStartedAt !== null
-    || rubMotionActive(now) > 0.01) {
+  if (headphones.isTransitioning() || characterSwitch !== null || entranceStartedAt !== null
+    || exitStartedAt !== null || rubMotionActive(now) > 0.01) {
     return lowPower ? 1000 / 30 : 1000 / 60;
   }
   const desk = activeIdle || idleExit;
@@ -983,6 +1071,7 @@ function render(now: number) {
   if (exitStartedAt === null) {
     updateIdle(now);
     advanceHeadphones(now);
+    updateCharacterSwitch(now);
   }
   lastHeadHit = null;
   ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
@@ -1020,6 +1109,15 @@ function render(now: number) {
     }
     if (entranceStartedAt !== null && now - entranceStartedAt < entranceMs) {
       drawEntrance(ctx, now - entranceStartedAt, character, workstation);
+      return;
+    }
+
+    // v1.37.1：换班交接为独占演出（旧角色离席、新角色两跳入场、双人击掌、走回座位）。
+    if (characterSwitch !== null) {
+      drawCharacterSwitch(
+        ctx, now - characterSwitch.startedAt, character, characterSwitch.to,
+        state.facing ?? 'center', workstation,
+      );
       return;
     }
 
@@ -1092,7 +1190,7 @@ function render(now: number) {
     (window as any).petError = (error as Error)?.stack || String(error);
     console.error(error);
   } finally {
-    if (exitStartedAt === null) {
+    if (exitStartedAt === null && characterSwitch === null) {
       if (window.petKeyLinkEnabled?.()) {
         // v1.34.0：把按住状态同步进投影（长按拖尾 / 松键余辉），再交给增强层绘制。
         syncStageHeld(canvasProjections, state.keys ?? [], now);
@@ -1134,8 +1232,11 @@ declare global {
       sideButtons: { back: boolean; forward: boolean };
       frames: { drawn: number; skippedForFps: number; hiddenPauses: number; targetFps: number; lastIntervalMs: number };
       hiddenPaused: boolean;
+      character: Character;
+      selectedCharacter: Character;
+      characterSwitch: { from: Character; to: Character; elapsedMs: number; durationMs: number } | null;
       activeIdle: StageIdleKind | null;
-      idleExit: 'headStack' | 'desk' | null;
+      idleExit: 'headStack' | 'desk' | 'fishing' | null;
       music: {
         active: boolean; override: boolean | null; systemPlaying: boolean; systemAvailable: boolean;
         autoMusic: boolean; amount: number; worn: WornHeadphones; monitoring?: boolean;
@@ -1158,22 +1259,24 @@ declare global {
 }
 
 window.petSetState = (next: PetState) => {
-  const previousCharacter = state.character;
+  const displayedBefore = state.character ?? '一二';
+  const requestedCharacter = next.character;
   const previousKeys = state.keys ?? [];
   Object.assign(state, next);
+  if (requestedCharacter) {
+    // 画面上的角色由 updateCharacterSwitch 播完换班后才替换，这里先保留当前登台者。
+    state.character = displayedBefore;
+    if (requestedCharacter !== selectedCharacter) selectCharacter(requestedCharacter);
+  }
   state.keys = next.keys ?? state.keys ?? [];
   state.mouseButtons = next.mouseButtons ?? state.mouseButtons ?? emptyMouseButtonDepths;
   cadence.input();
-  if (exitStartedAt === null) {
+  if (exitStartedAt === null && characterSwitch === null
+      && selectedCharacter === (state.character ?? '一二')) {
     const heldBefore = new Set(previousKeys);
     for (const code of state.keys) {
       if (!heldBefore.has(code)) pushKeyProjection(code);
     }
-  }
-  if (next.character && next.character !== previousCharacter) {
-    // v1.36.0：一二 / 布布各自记住配饰；换角色时按新角色配置戴/摘（型号不同先摘后戴）。
-    syncHeadphonePreferences(performance.now(), false);
-    publishPanelState();
   }
 };
 window.petGetState = () => state;
@@ -1211,8 +1314,18 @@ window.petGetFx = () => {
       lastIntervalMs: frameStats.lastDrawnIntervalMs,
     },
     hiddenPaused,
+    character: currentCharacterName(),
+    selectedCharacter,
+    characterSwitch: characterSwitch ? {
+      from: currentCharacterName(),
+      to: characterSwitch.to,
+      elapsedMs: Math.max(0, performance.now() - characterSwitch.startedAt),
+      durationMs: characterSwitchMs,
+    } : null,
     activeIdle: activeIdle?.kind ?? null,
-    idleExit: idleExit ? (idleExit.from.kind === 'headStack' ? 'headStack' : 'desk') : null,
+    idleExit: idleExit
+      ? (idleExit.kind === 'fishing' ? 'fishing' : (idleExit.from.kind === 'headStack' ? 'headStack' : 'desk'))
+      : null,
     music: {
       active: musicMotion.active,
       override: musicOverride,
@@ -1237,6 +1350,7 @@ window.petGetFx = () => {
 };
 window.petTriggerIdle = (kind: StageIdleKind) => {
   if (stagePrefs.gameMode || exitStartedAt !== null) return false;
+  if (characterSwitch !== null || selectedCharacter !== (state.character ?? '一二')) return false;
   if (activeIdle || idleExit) return false;
   if (!actionRequiresHeadphonesOff(kind)) headphones.cancelPendingIdle(performance.now());
   return requestStartIdle(kind, performance.now(), true);
@@ -1420,8 +1534,7 @@ function installTauriInput() {
           return;
         }
         if (payload.code === 'KeyB') {
-          state.character = state.character === '一二' ? '布布' : '一二';
-          publishPanelState();
+          selectCharacter(selectedCharacter === '一二' ? '布布' : '一二');
           held.delete(payload.code);
           return;
         }
@@ -1457,7 +1570,7 @@ function emitPanelEvent(name: string, payload?: unknown): void {
 }
 
 function publishPanelState(): void {
-  emitPanelEvent('bubu-state', { character: state.character ?? '一二' });
+  emitPanelEvent('bubu-state', { character: selectedCharacter });
 }
 
 function hitHeadZone(clientX: number, clientY: number): 'head' | 'cheek' | null {
@@ -1646,6 +1759,7 @@ window.petQuit = () => {
 };
 window.petInteract = (kind: InteractKind | 'headRub') => {
   if (stagePrefs.gameMode) return false;
+  if (characterSwitch !== null || selectedCharacter !== (state.character ?? '一二')) return false;
   if (kind === 'headRub') {
     rubStartedAt = performance.now();
     return true;

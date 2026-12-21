@@ -20,7 +20,8 @@ export const deepSleepIdleMs = 8 * 60_000;
 export const deskIdleFrameMs = 33;
 export const shortIdleMinMs = 25_000;
 export const shortIdleMaxMs = 45_000;
-export const shortIdleTriggerChance = 0.35;
+// v1.37.1：对齐上游 BUILTIN_TIMINGS 的 0.5；每个空闲周期只掷一次骰子（见 main.ts）。
+export const shortIdleTriggerChance = 0.5;
 export const shortIdleCooldownMs = 3 * 60_000;
 
 const phoneEnterMs = 1_650;
