@@ -1,5 +1,20 @@
 # 更新日志
 
+## v1.31.0（2026-12-21）
+
+### 输入状态复位：锁屏 / 睡眠唤醒 / 切换桌面后不再残留按键
+
+- **问题根因**：Windows 在锁屏、睡眠、切换虚拟桌面 / UAC 安全桌面时会直接截断按键流，`WH_KEYBOARD_LL` 收不到对应的 `keyup`。按键停在“按下态”：键帽不弹起、按键投影不消失、矢量角色的双爪一直按在键盘上，直到再次按到同一个键才会恢复。
+- **底层钩子 `input_hook.py`**：
+  - 注册 `WTSRegisterSessionNotification`（`WM_WTSSESSION_CHANGE` 的锁屏 / 解锁 / 远程连接）、`RegisterSuspendResumeNotification`（`WM_POWERBROADCAST` 的挂起 / 恢复）与 `SetWinEventHook(EVENT_SYSTEM_DESKTOPSWITCH)`（切换桌面），三条来源经纯函数 `reset_reason_for(message, wparam)` 归一为 `session_lock / session_unlock / session_remote / suspend / resume_automatic / resume_suspend / desktop_switch`。
+  - 会话通知注册失败（个别精简系统）时用 2 秒 × 15 次的 `WM_TIMER` 重试，并在 `session_watcher_ok()` 暴露真实注册结果，不再静默假成功。
+  - 钩子线程收到复位后仅做内存标记并清空按下表与事件队列（`_trigger_reset`），跨线程高频触发自动合并；主线程通过 `consume_reset()` 取走原因，不会重复触发。
+  - `stop()` 先 `_teardown_session_watchers()` 注销会话 / 电源 / WinEvent 三类监听，再清理字段；同进程内停启多次不会泄漏或重复注册。
+- **窗口层 `pet_window.py`**：`_pump_input` 每拍先消费复位，经 `_apply_input_reset(reason)` 只清「输入演出」这一层——`TypingLayer.reset()`（弹起全部键帽、清按键投影）、`InputScene.reset()`（放下双爪、退出打字姿态）、取消打字结束定时器、清 `_key_times` 与 `_typing_active`、调用 `pet.stop_typing()`；任一层异常只记 `_soft_error` 不影响另一层。不动对话、拖拽、待机与主动作，下一次按键自然重新进入打字态。
+- **配置**：`config.py` 与 `data_default/config.json` 新增 `input_reset_on_session`（默认开）与 `input_reset_log`（默认关，开启后在控制台打印复位原因）。
+- **测试**：新增 `tests/test_v131_input_reset.py`（19 项）——复位原因映射、真实钩子注册与锁屏 / 唤醒 / 桌面切换消息投递、高频合并、停启复用、`TypingLayer.reset` / `InputScene.reset`、`_apply_input_reset` 与 `_pump_input` 开关与容错。全量 **358 passed, 5 subtests passed**；`tools/audit_exceptions.py --check` 通过。
+
+
 ## v1.30.1（2026-12-20）
 
 ### 托盘/热键/称呼修复与猜拳小游戏重做
