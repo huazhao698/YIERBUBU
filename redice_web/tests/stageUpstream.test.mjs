@@ -12,7 +12,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(HERE, '..', 'vendor', 'redice', 'src');
 
 globalThis.Path2D = globalThis.Path2D || class Path2DStub {
-  ellipse() {} moveTo() {} lineTo() {} curveTo() {} quadraticCurveTo() {} closePath() {}
+  ellipse() {} moveTo() {} lineTo() {} curveTo() {} bezierCurveTo() {} quadraticCurveTo() {}
+  rect() {} roundRect() {} arcTo() {} arc() {} addPath() {} closePath() {}
 };
 
 async function load(rel) {
@@ -200,4 +201,68 @@ test('v1.36 渲染节奏：60/30 fps 闸门、新输入立即放行、省电与�
   assert.equal(rcMod.idleInterval(67, false, true), 67);
   assert.equal(rcMod.idleInterval(67, true, false), 67);
   assert.equal(rcMod.idleInterval(67, true, true), 125);
+});
+
+const colaMod = await load('cola.ts');
+const cookieMod = await load('cookie.ts');
+
+test('v1.37 喝可乐：时长 6860ms、姿态字段全程有限、吸吮与退场有界', () => {
+  assert.equal(colaMod.colaEnterMs, 1100);
+  assert.equal(colaMod.colaDurationMs, 6860);
+  let maxSuck = 0;
+  for (let ms = 0; ms <= colaMod.colaDurationMs + 400; ms += 23) {
+    const p = colaMod.colaPoseAt(ms);
+    for (const key of ['armReach', 'canLift', 'suck', 'blink', 'mouthLatch', 'browAlpha']) {
+      assert.ok(Number.isFinite(p[key]), `cola@${ms} ${key}=${p[key]}`);
+    }
+    for (const key of ['armReach', 'canLift', 'suck', 'blink', 'mouthLatch', 'browAlpha']) {
+      assert.ok(p[key] >= -0.001 && p[key] <= 1.001, `cola@${ms} ${key} 越界=${p[key]}`);
+    }
+    maxSuck = Math.max(maxSuck, p.suck);
+  }
+  assert.ok(maxSuck > 0.8, '喝可乐应有明显吸吮');
+  const from = colaMod.colaPoseAt(3000);
+  assert.deepEqual(colaMod.colaExitPoseAt(0, from), from);
+  for (let e = 1; e <= 780; e += 37) {
+    const p = colaMod.colaExitPoseAt(e, from);
+    if (p === null) break;
+    for (const key of ['armReach', 'canLift', 'suck', 'mouthLatch']) {
+      assert.ok(Number.isFinite(p[key]), `colaExit@${e} ${key}`);
+    }
+  }
+  assert.equal(colaMod.colaExitPoseAt(2000, from), null);
+  assert.equal(hpMod.actionRequiresHeadphonesOff('cola'), false, '戴耳机也可以喝可乐');
+});
+
+test('v1.37 吃饼干：时长 5930ms、姿态全程有限、咀嚼步进与退场有界', () => {
+  assert.equal(cookieMod.cookieEnterMs, 1450);
+  assert.equal(cookieMod.cookieDurationMs, 5930);
+  let maxChew = 0;
+  const chewSteps = new Set();
+  for (let ms = 0; ms <= cookieMod.cookieDurationMs + 400; ms += 29) {
+    const p = cookieMod.cookiePoseAt(ms);
+    for (const key of ['armReach', 'cookieLift', 'bringToMouth', 'biteOpen', 'mouthLatch', 'crumbAlpha', 'earLift', 'cheekPuff', 'blink', 'headNod', 'cookieTilt']) {
+      assert.ok(Number.isFinite(p[key]), `cookie@${ms} ${key}=${p[key]}`);
+    }
+    for (const key of ['armReach', 'cookieLift', 'bringToMouth', 'biteOpen', 'mouthLatch', 'crumbAlpha', 'blink']) {
+      assert.ok(p[key] >= -0.001 && p[key] <= 1.001, `cookie@${ms} ${key} 越界=${p[key]}`);
+    }
+    assert.ok(Number.isInteger(p.chewStep) && p.chewStep >= 0, 'chewStep 为非负整数');
+    assert.equal(typeof p.bitten, 'boolean');
+    maxChew = Math.max(maxChew, p.chewStep);
+    chewSteps.add(p.chewStep);
+  }
+  assert.equal(maxChew, 3, '4 帧咀嚼节拍 0..3');
+  assert.equal(chewSteps.size, 4, '应覆盖 4 帧咀嚼步进');
+  const from = cookieMod.cookiePoseAt(3000);
+  assert.deepEqual(cookieMod.cookieExitPoseAt(0, from), from);
+  for (let e = 1; e <= 720; e += 31) {
+    const p = cookieMod.cookieExitPoseAt(e, from);
+    if (p === null) break;
+    for (const key of ['armReach', 'cookieLift', 'bringToMouth', 'mouthLatch', 'crumbAlpha']) {
+      assert.ok(Number.isFinite(p[key]), `cookieExit@${e} ${key}`);
+    }
+  }
+  assert.equal(cookieMod.cookieExitPoseAt(2000, from), null);
+  assert.equal(hpMod.actionRequiresHeadphonesOff('cookie'), false, '戴耳机也可以吃饼干');
 });

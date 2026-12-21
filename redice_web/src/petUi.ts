@@ -345,8 +345,10 @@ export function setupPetUi({
     <div class="pet-submenu pet-submenu-grid hidden" data-submenu="interact">
       <button type="button" data-action="interact" data-kind="noodle"><span>🍜</span>吃泡面</button>
       <button type="button" data-action="interact" data-kind="drumstick"><span>🍗</span>吃鸡腿</button>
+      <button type="button" data-action="interact" data-kind="cookie"><span>🍪</span>吃饼干</button>
       <button type="button" data-action="interact" data-kind="tea"><span>🍵</span>喝热茶</button>
       <button type="button" data-action="interact" data-kind="boba"><span>🧋</span>喝奶茶</button>
+      <button type="button" data-action="interact" data-kind="cola"><span>🥤</span>喝可乐</button>
       <button type="button" data-action="interact" data-kind="cheekRub"><span>🥰</span>揉揉脸</button>
       <button type="button" data-action="interact" data-kind="stretch"><span>🙌</span>伸懒腰</button>
       <button type="button" data-action="interact" data-kind="whistle"><span>🎵</span>吹口哨</button>

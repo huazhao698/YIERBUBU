@@ -40,6 +40,34 @@ export function plateau(progress: number, inStart: number, inEnd: number, outSta
   return 1 - smoothStep((progress - outStart) / (outEnd - outStart));
 }
 
+export function appendRoundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number, y: number, width: number, height: number, radius: number,
+): void {
+  if (typeof ctx.roundRect === 'function') {
+    ctx.roundRect(x, y, width, height, radius);
+    return;
+  }
+  const r = Math.min(radius, width / 2, height / 2);
+  const right = x + width;
+  const bottom = y + height;
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(right, y, right, bottom, r);
+  ctx.arcTo(right, bottom, x, bottom, r);
+  ctx.arcTo(x, bottom, x, y, r);
+  ctx.arcTo(x, y, right, y, r);
+  ctx.closePath();
+}
+
+export function fillRoundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number, y: number, width: number, height: number, radius: number,
+): void {
+  ctx.beginPath();
+  appendRoundRect(ctx, x, y, width, height, radius);
+  ctx.fill();
+}
+
 export function oval(
   ctx: CanvasRenderingContext2D,
   x: number,

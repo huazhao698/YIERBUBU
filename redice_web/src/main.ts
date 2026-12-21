@@ -44,6 +44,8 @@ import {
 } from '../vendor/redice/src/idleActions';
 import { noodleDurationMs } from '../vendor/redice/src/noodle';
 import { drumstickDurationMs } from '../vendor/redice/src/drumstick';
+import { cookieDurationMs } from '../vendor/redice/src/cookie';
+import { colaDurationMs } from '../vendor/redice/src/cola';
 import { whistleDurationMs } from '../vendor/redice/src/whistle';
 // v1.35.0-dev：从 RedIce007/YIERBUBU 上游回补的「矢量叠叠乐」「耳机配饰」「听歌律动」。
 import { drawHeadStackFrame } from '../vendor/redice/src/headStack';
@@ -478,7 +480,7 @@ function beginExit(afterHeadphoneTakeOff = false): void {
   cadence.input();
 }
 
-type InteractKind = 'noodle' | 'drumstick' | 'tea' | 'boba' | 'whistle' | 'cheekRub'
+type InteractKind = 'noodle' | 'drumstick' | 'cookie' | 'tea' | 'boba' | 'cola' | 'whistle' | 'cheekRub'
   | 'stretch' | 'makeup' | 'nosePick' | 'headStack' | 'listen';
 /** v1.35.0-dev：叠叠乐走舞台自己的矢量帧，其余待机仍沿用 vendor idleActions。 */
 type StageIdleKind = IdleKind | 'headStack';
@@ -487,8 +489,10 @@ type StageDeskPose = DeskIdlePose | HeadStackDeskPose;
 const interactMs: Record<InteractKind, number> = {
   noodle: noodleDurationMs,
   drumstick: drumstickDurationMs,
+  cookie: cookieDurationMs,
   tea: teaDurationMs,
   boba: bobaDurationMs,
+  cola: colaDurationMs,
   whistle: whistleDurationMs,
   cheekRub: cheekRubDurationMs,
   stretch: stretchDurationMs,
@@ -505,6 +509,7 @@ const shortIdleActions: Record<ShortIdleKind, {
 }> = {
   tea: { durationMs: teaDurationMs, weight: 2 },
   boba: { durationMs: bobaDurationMs, weight: 2 },
+  cola: { durationMs: colaDurationMs, weight: 2 },
   cheekRub: { durationMs: cheekRubDurationMs, weight: 2 },
   stretch: { durationMs: stretchDurationMs, weight: 2 },
   whistle: { durationMs: whistleDurationMs, weight: 1 }, // 吹口哨权重是其他短待机的一半
@@ -516,6 +521,7 @@ const shortIdleActions: Record<ShortIdleKind, {
   headStack: { durationMs: headStackDurationMs, weight: 2 },
   noodle: { durationMs: noodleDurationMs, weight: 0 },
   drumstick: { durationMs: drumstickDurationMs, weight: 0 },
+  cookie: { durationMs: cookieDurationMs, weight: 2 },
 };
 const shortIdleKinds = Object.keys(shortIdleActions) as ShortIdleKind[];
 
