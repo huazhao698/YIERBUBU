@@ -4,7 +4,7 @@
 
 **简体中文** · [English](README_EN.md)
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo哥♥一二姐桌面宠物 v1.37.0" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1371" alt="NoNo哥♥一二姐桌面宠物 v1.37.1" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
@@ -15,7 +15,7 @@
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-当前版本 **v1.37.0** · 2026-12-22
+当前版本 **v1.37.1** · 2026-12-22
 
 ### [⬇ 立即下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -171,7 +171,7 @@
 
 打开网易云音乐、QQ 音乐、酷狗、Spotify（也识别 Apple Music / iTunes）放歌，经典桌宠和键鼠舞台里的一二或布布都会戴上一副耳机（经典窗口为 AirPods Max 风格，舞台支持 BearPods Max / BearPods / 四种北海巨熊），然后跟着节拍轻轻摇晃、起伏、闭眼享受，头顶还会冒出小音符。
 
-- 只读监听系统音频会话（舞台经本机 `127.0.0.1:47321` 的听歌桥读取 Windows 媒体状态，仅认受支持的播放器白名单，约 0.35 秒低延迟刷新，不对外网开放），不控制播放、不碰音量；Wallpaper Engine、浏览器与视频不算在放歌。
+- 只读监听系统音频会话（舞台经本机只读听歌桥读取 Windows 媒体状态，仅本机回环可访问，约 0.35 秒低延迟刷新，不对外网开放），不控制播放、不碰音量；Wallpaper Engine、浏览器与视频不算在放歌。
 - 舞台里要先在「设置 → 耳机配饰与听歌律动」给当前角色选好耳机型号并保持开启（按一二 / 布布分别记忆）；只有真正戴着耳机时才会自动听歌律动。暂停或关掉播放器会停止摇摆，把配饰关掉才会摘下耳机。只戴耳机不听歌时配饰也会常驻。
 - 舞台演出耳机状态机：戴上是逐侧过渡动画（EarPods 约 3.4 秒、头戴约 1.85 秒），换型号先摘后戴；捏脸揉脸、伸懒腰、补妆、钓鱼、打瞌睡和退出桌宠前会先摘耳机，叠叠乐时耳机会被同伴拍飞，演完自动戴回。锁屏、切桌面、睡眠唤醒后输入状态自动复位，不会卡键。
 - 配饰和律动可在「设置 → 外观与互动 → 耳机配饰与听歌律动」分别开关或换色；舞台设置页按角色选耳机型号、配色，或手动点「🎧 听歌律动」开关（当前角色设为关闭时会自动改用 BearPods Max）。
@@ -255,6 +255,16 @@
 </tr>
 <tr>
 <td valign="top">
+<h3>🔁 角色换班交接</h3>
+在面板或快捷键切换一二 / 布布时，会先摘下耳机，当前角色退椅离席，新角色两跳入场，双人击掌交接后走回座位；整套矢量换班约 4.7 秒，期间键鼠互动与按键投影暂时锁定，播完新角色才接手。快速来回切换也会先完整播完当前交接，再继续最后一次选择。
+</td>
+<td valign="top">
+<h3>☕ 待机更自然</h3>
+每个空闲周期按 50% 概率自然触发短待机；摸鱼或玩手机被键鼠唤醒时，用约 1.34 秒收竿 / 收手机平滑回到坐姿，不再瞬间硬切；手动点播的长待机也能被真实输入唤醒。
+</td>
+</tr>
+<tr>
+<td valign="top">
 <h3>⚙️ 入口</h3>
 在舞台窗口内右键 →「舞台设置」（或舞台菜单 →「舞台设置」）；或 设置 → 外观 →「键鼠响应」选「键鼠舞台」；托盘右键可快速「开启 / 关闭键鼠舞台」。舞台设置分「舞台 / 键盘 / 鼠标」三页，调完即时生效、不用重启。
 </td>
@@ -304,7 +314,7 @@
 | 项目 | 说明 |
 |---|---|
 | 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| 当前版本 | v1.37.0 |
+| 当前版本 | v1.37.1 |
 | 系统 | Windows 10 / 11（64 位） |
 | 安装 | 无需安装，双击运行 |
 | 数据位置 | `%APPDATA%\BubuYier`，素材与配置都可直接编辑 |
@@ -345,7 +355,7 @@
 v1.23.1 已修复关于页空白和模态卡死问题；如果仍遇到，结束残留进程后重新打开即可。
 
 **皮肤切换后没变化？**  
-v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.37.0 即可。
+v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.37.1 即可。
 
 **素材想换成自己的图？**  
 右键菜单 → 素材库 → 打开素材库文件夹；按 `表情包库/静态`、`表情包库/动态`、`插画库` 分类放入 PNG/GIF，再点「刷新素材库」。
@@ -358,7 +368,6 @@ v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三�
 
 - YB 分享版是**本地单机程序**，不上传聊天记录、素材、配置或任何个人数据。
 - AI 聊天需要你自己填写 API Key；Key 只保存在本机配置中。
-- 公开仓库与发行包不包含创作者本机路径、用户名、机器 ID、Token 或个人配置。
 - 素材库完全本地读取；删除 `%APPDATA%\BubuYier` 即清除全部本地数据。
 
 <p align="right"><a href="#readme-top">↑ 回到顶部</a></p>

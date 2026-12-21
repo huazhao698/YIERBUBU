@@ -1,5 +1,17 @@
 # 更新日志
 
+## v1.37.1（2026-12-22）
+
+### 键鼠舞台：切换角色换班交接 + 待机动画完善
+
+- **换班交接**：移植上游 RedIce007/YIERBUBU（commit `48cefa3`）`src/characterSwitch.ts`、`src/switchPoses.ts`，`drawUtils.ts` 新增 `poseSequence` 缓存；`redice_web/src/main.ts` 接入 `selectedCharacter / characterSwitch` 状态。切换一二 / 布布时先摘耳机，旧角色退椅离席、新角色两跳入场、双人击掌交接后走回座位（全程约 4.72 秒）；换班期间锁定键鼠互动、短待机与按键投影，快速来回切换先播完当前交接再执行最后一次选择；换班中退出会立即收口到最新角色再播蹬桌下班。
+- **待机完善**：短待机触发概率对齐上游 `BUILTIN_TIMINGS`（0.35 → 0.5），调度改为每个空闲周期只掷一次骰子；摸鱼退出不再瞬间硬切，新增 1.34 秒收竿回位平滑过渡；手动点播的长待机（摸鱼 / 趴睡 / 玩手机）可被真实键鼠输入唤醒，手动短互动仍完整播完。
+- **测试**：`redice_web/tests/stageUpstream.test.mjs` 补 `switchPoses` 七组序列校验（20/20 通过）；`tests/test_stage_hands.py`、`tests/test_v137_stage_upstream.py` 适配换班等待；新增 `tests/test_v1371_stage_handoff.py` 8 项（源码契约、真渲染换班帧与非空 / 差异校验、交互锁定、快速切换、换班中退出、摸鱼平滑退出、公开文档无敏感地址与路径），全部通过；全量 pytest 459 passed, 5 subtests passed。
+- **外壳重建与双版构建**：舞台源码推送仓库 `main`（commit `d4c20ae`），GitHub Actions `build-stage.yml` run `50875328028`（在最终前端 dist 之后重编，确保外壳不早于前端）重建 Tauri 外壳（`redice_tauri.exe` 6,875,136 B / SHA256 `b1ea88573616281f08ade05749a4102e1c97cb700ed7d724ad923f78e9546401`，内嵌 v1.37.1 前端资源）并更新 `build_info.json`；随后本地构建双版 EXE：`YIERBUBU.exe` 146,818,824 B / SHA256 `1a98583dcfcf70e87efb2020108971a2fe543c6b80f38ef38e110309a8ac9e36`，`布布一二桌宠_v1.37.1.exe` 146,824,294 B / SHA256 `02bc8e72dd462737a1c01f5766c248961d88634f677ac377859697e95c7985aa`，双版 `--selftest` 均 **59/59 PASS**。
+- **打包实测**：以隔离数据目录启动 YB 版 EXE，经典宿主按配置自动拉起内嵌 `redice_tauri.exe` 并显示 `RedIceStage` 窗口，WebView2 实际绘制出舞台角色与键盘（非空画布，抓取区域 37,370 种颜色），启动期间未写入真实用户配置目录。
+- **公开仓库仅保留发行物**：公开仓库不再上传任何源码；已清理 `main` 上的 `redice_web/`、`redice_tauri/` 与 `.github/`，仅保留 `YIERBUBU.exe`、README、CHANGELOG、许可与展示图片；`tools/release.py --sync-stage-only` 已禁用，`sync_repo_root_exe()` 发布时会主动移除源码目录。
+- **文档与许可**：`THIRD_PARTY_LICENSES.md` 补 `characterSwitch.ts` / `switchPoses.ts` 来源与上游 commit `48cefa3`；中英文 README、CHANGELOG、`docs/` 同步 v1.37.1，版本号统一至 1.37.1。
+
 ## v1.37.0（2026-12-22）
 
 ### 键鼠舞台回补上游 RedIce007/YIERBUBU 新动作：喝可乐、吃饼干（本地预演版）
@@ -30,7 +42,7 @@
 
 - **配饰与听歌律动（舞台）**：回补上游 `accessories.ts` / `airpodsMax.ts` / `overEarHeadphones.ts` / `earPods.ts` / `beihaiBear.ts` / `beihaiBearLogo.ts` / `musicMotion.ts` 并接入本 fork 的 `bearScene.ts`（头戴耳机头梁与耳罩、EarPods、听歌闭眼/摇摆/音符、`drawBubuEar`）；`stagePrefs.ts` 新增 `accessoryModel`（off / BearPods Max / BearPods(EarPods) / 北海巨熊）、`accessoryColor`、`autoMusic`；舞台设置页新增「耳机配饰与听歌律动」小节（型号芯片、随角色默认 + 多配色、自动听歌开关），互动菜单新增「🎧 听歌律动」手动开关。
 - **叠叠乐（舞台）**：回补上游 `headStackMotion.ts` / `headStackFrames.ts` / `headStack.ts`，适配本 fork 渲染签名；`headStack` 进入互动与短待机池，支持双只叠罗汉、单只起跳欢呼、拍飞耳机、首次落地动画；`main.ts` 新增 `window.petTriggerIdle(kind)` 与 `petGetFx` 的 `activeIdle / idleExit / music / accessory` 字段。
-- **系统播放检测桥 `music_bridge.py`（新增）**：Python 宿主启动本机只读 HTTP 桥（`127.0.0.1:47321/music`，CORS `*`，no-store），后台线程经 `winsdk` GSMTC 每 0.9 秒探测系统媒体播放状态；缺 winsdk / 端口被占用自动降级为 `available=false`，舞台手动听歌仍可用；`redice_pet.py` 启动/停止桥。`tools/yb_template.spec` / `local_template.spec` 显式加入 `music_bridge` 与 winsdk 的 `hiddenimports`。
+- **系统播放检测桥 `music_bridge.py`（新增）**：Python 宿主启动本机只读 HTTP 听歌桥（仅本机回环可访问，CORS `*`，no-store），后台线程经 `winsdk` GSMTC 每 0.9 秒探测系统媒体播放状态；缺 winsdk / 端口被占用自动降级为 `available=false`，舞台手动听歌仍可用；`redice_pet.py` 启动/停止桥。`tools/yb_template.spec` / `local_template.spec` 显式加入 `music_bridge` 与 winsdk 的 `hiddenimports`。
 - **经典窗口彻底移除叠叠乐**：删除 `head_stack.py`、`classic_rig.py` 的 `start_head_stack / head_stack_active / cancel_head_stack` 与渲染分支、`render_source.py` 的 `STACK_VEC`、`auto_behavior.py` 的 headStack 时长/权重、`idle_assets.py` 的 `BEHAVIOR_ASSETS["headStack"]`、`config.py` 与数据模板的 `enable_head_stack`、`settings_dialog.py` 的叠叠乐设置小节、`pet_window.py` 的触发/取消/菜单/待机分支；`selftest_exe.py` 的 `head-stack` 自检项替换为 `classic-no-stack`（校验经典窗口无叠叠乐残留且常规渲染正常），`s_stage_fx` 增补 v1.35 舞台产物标记与 winsdk 打包探测。
 - **测试与文档**：删除 `tests/test_v133_head_stack.py`，新增 `tests/test_v135_stage_upstream.py`（经典无叠叠乐 + 舞台 vendor/前端接线/听歌桥协议/打包 spec/文档契约）；README / README_EN 叠叠乐与听歌章节改写为舞台版；docs/架构说明.md、启动问题说明.md、最终检查.md 同步。版本号升至 1.35.0，GitHub Actions 重建 Tauri 外壳后完成双版构建与发布。
 
@@ -545,7 +557,7 @@
 
 ### 修复退出时 “Failed to remove temporary directory”
 
-- 现象：关闭桌宠后偶发黄色警告，提示 `Failed to remove temporary directory: C:\Users\...\Temp\_MEI...`。
+- 现象：关闭桌宠后偶发黄色警告，提示 `Failed to remove temporary directory: <Temp>\_MEI...`。
 - 根因：退出过程中温度插件仍可能再拉起 `LhmBridge`，或上一次运行留下的 `LhmBridge` 孤儿仍占着 `_MEI` 解包目录；PyInstaller 因此删不掉临时目录。
 - `temp_probe` 增加退出闸门 `_SHUTDOWN`：退出开始后 `_ensure_serve()`、`read_temps()`、单次读取全部拒绝再启动新桥。
 - `_stop_serve()` 现在 terminate/kill 后**无条件**再执行 `taskkill /T /F`，不再依赖 `poll()` 的瞬时结果。
@@ -929,8 +941,8 @@
 
 ### 隐私复核与发布
 
-- YB 改用中性构建根 `C:\YBbuild` + 干净 venv 重建，清除依赖 `dist-info/RECORD` 中残留的 `C:\Users\CYJ\...` 本机路径。
-- 解包复核：内嵌文件不再命中 `CYJ`、`D:\Users`、`C:\Users`、`sk-*`；产物 121,554,263 B。
+- YB 改用中性构建根目录 + 干净虚拟环境重建，清除依赖 `dist-info/RECORD` 中残留的本机用户目录路径。
+- 解包复核：内嵌文件不再命中本机用户名、用户盘路径或密钥样式字符串；产物 121,554,263 B。
 - YB 关于页的项目地址由构建脚本写入 `https://github.com/huazhao698/YIERBUBU`，本地源码版仍保持为空。
 - GitHub Release 附件已替换为这一版（`NoNo.exe`，121,554,263 B），仓库内 LFS 指针同步更新。
 - GitHub 私有仓库 `huazhao698/YIERBUBU` 已建立，README、CHANGELOG、横幅、图标与 YB EXE 已上传；Release `v1.14.2` 由 Actions 生成附件。
