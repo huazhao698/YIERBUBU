@@ -1,5 +1,5 @@
 import {
-  drawBearScene, drawSceneChair, pawTelemetry, scene, type Character, type HeadHitArea, type PawMotion,
+  drawBearScene, drawSceneChair, pawTelemetry, scene, type Character, type HeadHitArea, type HeadRubMotion, type PawMotion,
   type Workstation,
 } from '../vendor/redice/src/bearScene';
 import { drawEntrance, entranceMs } from '../vendor/redice/src/entrance';
@@ -45,6 +45,15 @@ import {
 import { noodleDurationMs } from '../vendor/redice/src/noodle';
 import { drumstickDurationMs } from '../vendor/redice/src/drumstick';
 import { whistleDurationMs } from '../vendor/redice/src/whistle';
+// v1.35.0-dev：从 RedIce007/YIERBUBU 上游回补的「矢量叠叠乐」「耳机配饰」「听歌律动」。
+import { drawHeadStackFrame } from '../vendor/redice/src/headStack';
+import {
+  headStackDurationMs, headStackExitPoseAt, headStackPoseAt, type HeadStackPose,
+} from '../vendor/redice/src/headStackMotion';
+import { MusicMotion, musicPose, type MusicPose } from '../vendor/redice/src/musicMotion';
+import {
+  EARPODS_MODEL_ID, resolveAirPodsMaxColor, resolveBeihaiBearColor, type WornHeadphones,
+} from '../vendor/redice/src/accessories';
 
 let skinImage: HTMLImageElement | null = null;
 let look: LookSettings = readLook();
@@ -187,6 +196,73 @@ const gazeSmooth: GazeState = { x: 0, y: 0 };
 let gazeSampled = false;
 let lastGazeAt = performance.now();
 
+// v1.35.0-dev：听歌律动。musicOverride: null = 跟随系统播放检测；true/false = 菜单/互动手动开关。
+const musicMotion = new MusicMotion();
+let musicOverride: boolean | null = null;
+let systemMusicPlaying = false;
+let systemMusicAvailable = false;
+let systemMusicCheckedAt = 0;
+const MUSIC_POLL_MS = 1500;
+const MUSIC_BRIDGE_URL = 'http://127.0.0.1:47321/music';
+
+async function pollMusicBridge(): Promise<void> {
+  if (Date.now() - systemMusicCheckedAt < MUSIC_POLL_MS) return;
+  systemMusicCheckedAt = Date.now();
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? window.setTimeout(() => controller.abort(), 900) : 0;
+  try {
+    const response = await fetch(MUSIC_BRIDGE_URL, { signal: controller?.signal, cache: 'no-store' });
+    if (!response.ok) {
+      systemMusicPlaying = false;
+      return;
+    }
+    const data = await response.json() as { playing?: boolean; available?: boolean };
+    systemMusicAvailable = data.available !== false;
+    systemMusicPlaying = Boolean(data.playing);
+  } catch {
+    // 宿主未提供听歌桥（浏览器调试 / 非 Windows / 打包未带 winsdk）：视为未在播放，不影响手动开关。
+    systemMusicPlaying = false;
+    systemMusicAvailable = false;
+  } finally {
+    if (timer) window.clearTimeout(timer);
+  }
+}
+
+function musicShouldPlay(): boolean {
+  if (musicOverride !== null) return musicOverride;
+  return stagePrefs.autoMusic && systemMusicPlaying;
+}
+
+// 耳机配饰解析：off 时听歌律动才自动戴 BearPods Max；显式型号则常驻佩戴。
+function wornHeadphonesFor(character: Character, musicActive: boolean): WornHeadphones {
+  const model = stagePrefs.accessoryModel;
+  const color = stagePrefs.accessoryColor || null;
+  if (model === 'earPods') return EARPODS_MODEL_ID;
+  if (model === 'beihaiBear') return resolveBeihaiBearColor(character, color);
+  if (model === 'airpodsMax') return resolveAirPodsMaxColor(character, color);
+  return musicActive ? resolveAirPodsMaxColor(character, color) : null;
+}
+
+function musicPoseNow(now: number, character: Character): { pose?: MusicPose; worn: WornHeadphones } {
+  const want = musicShouldPlay();
+  // 待机/互动/入场/退场期间不摇摆（与上游 canSway 门控一致），但节拍计时继续走，恢复时不跳相位。
+  const canSway = want && !activeIdle && !idleExit && entranceStartedAt === null
+    && exitStartedAt === null && rubMotionActive(now) < 0.01;
+  musicMotion.setActive(want, now);
+  const amount = canSway ? musicMotion.amount(now) : 0;
+  const worn = wornHeadphonesFor(character, amount > 0.001);
+  if (amount <= 0.001) return { worn };
+  const keysHeld = state.keys?.length ?? 0;
+  const typing = Math.min(1, keysHeld > 0 ? 1 : 0);
+  const mouse = state.mouseLeft || state.mouseRight ? 1 : 0;
+  return { worn, pose: musicPose(character, musicMotion.seconds(now), amount, typing, mouse, 0) };
+}
+
+function rubMotionActive(now: number): number {
+  const elapsed = now - rubStartedAt;
+  return elapsed >= 0 && elapsed < HEAD_RUB_MS ? 1 : 0;
+}
+
 async function sampleGaze(): Promise<void> {
   if (exitStartedAt !== null) return;
   const invoke = (window as any).__TAURI__?.core?.invoke;
@@ -258,7 +334,11 @@ function beginExit(): void {
 }
 
 type InteractKind = 'noodle' | 'drumstick' | 'tea' | 'boba' | 'whistle' | 'cheekRub'
-  | 'stretch' | 'makeup' | 'nosePick';
+  | 'stretch' | 'makeup' | 'nosePick' | 'headStack' | 'listen';
+/** v1.35.0-dev：叠叠乐走舞台自己的矢量帧，其余待机仍沿用 vendor idleActions。 */
+type StageIdleKind = IdleKind | 'headStack';
+type HeadStackDeskPose = { kind: 'headStack'; pose: HeadStackPose };
+type StageDeskPose = DeskIdlePose | HeadStackDeskPose;
 const interactMs: Record<InteractKind, number> = {
   noodle: noodleDurationMs,
   drumstick: drumstickDurationMs,
@@ -269,9 +349,11 @@ const interactMs: Record<InteractKind, number> = {
   stretch: stretchDurationMs,
   makeup: makeupDurationMs,
   nosePick: nosePickDurationMs,
+  headStack: headStackDurationMs,
+  listen: 0,
 };
 
-type ShortIdleKind = InteractKind;
+type ShortIdleKind = Exclude<InteractKind, 'listen'>;
 const shortIdleActions: Record<ShortIdleKind, {
   durationMs: number; weight: number; ready?: (character: Character) => boolean;
   nextFrameIn?: (elapsedMs: number) => number;
@@ -286,13 +368,14 @@ const shortIdleActions: Record<ShortIdleKind, {
     durationMs: nosePickDurationMs, weight: 2, ready: c => c === '布布',
     nextFrameIn: elapsedMs => nosePickNextFrameIn(elapsedMs, deskIdleFrameMs),
   },
+  headStack: { durationMs: headStackDurationMs, weight: 2 },
   noodle: { durationMs: noodleDurationMs, weight: 0 },
   drumstick: { durationMs: drumstickDurationMs, weight: 0 },
 };
 const shortIdleKinds = Object.keys(shortIdleActions) as ShortIdleKind[];
 
-type IdleExit = { kind: 'desk'; at: number; from: DeskIdlePose; manual?: boolean };
-let activeIdle: { kind: IdleKind; startedAt: number; manual?: boolean } | null = null;
+type IdleExit = { kind: 'desk'; at: number; from: StageDeskPose; manual?: boolean };
+let activeIdle: { kind: StageIdleKind; startedAt: number; manual?: boolean } | null = null;
 let idleExit: IdleExit | null = null;
 let pendingSleep = false;
 let lastActivityAt = performance.now();
@@ -317,7 +400,7 @@ function randomShortIdleDelay(): number {
   return shortIdleMinMs + Math.random() * (shortIdleMaxMs - shortIdleMinMs);
 }
 
-function isShortIdle(kind: IdleKind): kind is ShortIdleKind {
+function isShortIdle(kind: StageIdleKind): kind is ShortIdleKind {
   return Object.hasOwn(shortIdleActions, kind);
 }
 
@@ -374,11 +457,23 @@ function resetHandsSoft(dt?: number): void {
   stepHand(rightHand, null, 0, step);
 }
 
-function currentDeskIdleAt(now: number): DeskIdlePose | null {
+function currentDeskIdleAt(now: number): StageDeskPose | null {
+  const character = state.character ?? '一二';
   if (activeIdle && activeIdle.kind !== 'fishing') {
-    return deskIdlePoseAt(activeIdle.kind as any, now - activeIdle.startedAt, state.character ?? '一二');
+    if (activeIdle.kind === 'headStack') {
+      return { kind: 'headStack', pose: headStackPoseAt(character, now - activeIdle.startedAt) };
+    }
+    return deskIdlePoseAt(activeIdle.kind as any, now - activeIdle.startedAt, character);
   }
   if (idleExit) {
+    if (idleExit.from.kind === 'headStack') {
+      const pose = headStackExitPoseAt(idleExit.from.pose, now - idleExit.at);
+      if (!pose) {
+        idleExit = null;
+        return null;
+      }
+      return { kind: 'headStack', pose };
+    }
     const pose = deskIdleExitPoseAt(idleExit.from, now - idleExit.at);
     if (!pose) idleExit = null;
     return pose;
@@ -406,7 +501,7 @@ function nextShortIdleAt(): number {
   return Math.max(shortIdleNextAt, lastShortIdleEndedAt + shortIdleCooldownMs);
 }
 
-function startIdle(kind: IdleKind, now: number, manual = false): void {
+function startIdle(kind: StageIdleKind, now: number, manual = false): void {
   activeIdle = manual ? { kind, startedAt: now, manual: true } : { kind, startedAt: now };
   idleExit = null;
   pendingSleep = false;
@@ -422,6 +517,14 @@ function beginIdleExit(now: number, queueSleep = false, keepManual = true): void
     // 摸鱼是独立工位演出，没有可复用的收尾姿态，直接切回坐姿。
     activeIdle = null;
     idleExit = null;
+    pendingSleep = queueSleep;
+    return;
+  }
+  if (activeIdle.kind === 'headStack') {
+    // 叠叠乐用专属的「跳回右边、缩回脑袋、松爪」退场姿态。
+    const pose = headStackPoseAt(state.character ?? '一二', elapsedMs);
+    idleExit = { kind: 'desk', at: now, from: { kind: 'headStack', pose }, ...(manual ? { manual: true } : {}) };
+    activeIdle = null;
     pendingSleep = queueSleep;
     return;
   }
@@ -724,12 +827,17 @@ function render(now: number) {
       else drawBearScene(ctx, left, right, workstation, character, 'center', rubMotion, null, chair, 1, null, false, gazeOffset);
       return;
     }
+    if (deskIdle?.kind === 'headStack') {
+      drawHeadStackFrame(ctx, workstation, character, deskIdle.pose);
+      return;
+    }
     const fishing = fishingMotionAt(now);
     if (fishing && fishing.amount >= fishingHandoff) {
       drawSceneChair(ctx, character, fishingChairMotion(1));
       drawFishingFrame(ctx, character, fishing.elapsedMs, smoothStep((fishing.amount - 0.82) / 0.18));
       return;
     }
+    const { pose: musicNow, worn: wornHeadphones } = musicPoseNow(now, character);
     lastHeadHit = drawBearScene(
       ctx, left, right, workstation, character, state.facing ?? 'center',
       rubMotion, null,
@@ -738,6 +846,9 @@ function render(now: number) {
       deskIdle as any,
       false,
       gazeOffset,
+      0,
+      wornHeadphones,
+      musicNow,
     );
   } catch (error) {
     (window as any).petError = (error as Error)?.stack || String(error);
@@ -785,7 +896,16 @@ declare global {
       sideButtons: { back: boolean; forward: boolean };
       frames: { drawn: number; skippedForFps: number; hiddenPauses: number; targetFps: number; lastIntervalMs: number };
       hiddenPaused: boolean;
+      activeIdle: StageIdleKind | null;
+      idleExit: 'headStack' | 'desk' | null;
+      music: {
+        active: boolean; override: boolean | null; systemPlaying: boolean; systemAvailable: boolean;
+        autoMusic: boolean; amount: number; worn: WornHeadphones;
+      };
+      accessory: { model: string; color: string };
     };
+    petTriggerIdle?: (kind: StageIdleKind) => boolean;
+    petSetMusicOverride?: (value: boolean | null) => void;
     petFxStats?: () => {
       drawn: number; skippedForFps: number; hiddenPauses: number;
       targetFps: number; minIntervalMs: number; lastIntervalMs: number; hiddenPaused: boolean;
@@ -842,7 +962,28 @@ window.petGetFx = () => {
       lastIntervalMs: frameStats.lastDrawnIntervalMs,
     },
     hiddenPaused,
+    activeIdle: activeIdle?.kind ?? null,
+    idleExit: idleExit ? (idleExit.from.kind === 'headStack' ? 'headStack' : 'desk') : null,
+    music: {
+      active: musicMotion.active,
+      override: musicOverride,
+      systemPlaying: systemMusicPlaying,
+      systemAvailable: systemMusicAvailable,
+      autoMusic: stagePrefs.autoMusic,
+      amount: musicMotion.amount(performance.now()),
+      worn: wornHeadphonesFor(state.character ?? '一二', musicMotion.amount(performance.now()) > 0.001),
+    },
+    accessory: { model: stagePrefs.accessoryModel, color: stagePrefs.accessoryColor },
   };
+};
+window.petTriggerIdle = (kind: StageIdleKind) => {
+  if (stagePrefs.gameMode || exitStartedAt !== null) return false;
+  if (activeIdle || idleExit) return false;
+  startIdle(kind, performance.now(), true);
+  return true;
+};
+window.petSetMusicOverride = (value: boolean | null) => {
+  musicOverride = value;
 };
 window.petFxStats = () => ({
   drawn: frameStats.drawn,
@@ -1247,10 +1388,17 @@ window.petInteract = (kind: InteractKind | 'headRub') => {
     rubStartedAt = performance.now();
     return true;
   }
+  if (kind === 'listen') {
+    // 菜单里的「听歌律动」：在 手动开 / 跟随检测 之间切换（当前在播或手动开 → 关掉；否则打开）。
+    const currentlyOn = musicOverride === true || (musicOverride === null && systemMusicPlaying && stagePrefs.autoMusic);
+    musicOverride = currentlyOn ? false : true;
+    if (musicOverride && activeIdle && isShortIdle(activeIdle.kind)) wakeFromIdle(true);
+    return true;
+  }
   if (kind === 'makeup' && (state.character ?? '一二') !== '一二') return false;
   if (kind === 'nosePick' && (state.character ?? '一二') !== '布布') return false;
   if (activeIdle || idleExit) return false;
-  startIdle(kind as IdleKind, performance.now(), true);
+  startIdle(kind as StageIdleKind, performance.now(), true);
   return true;
 };
 window.petSetClickThrough = (enabled: boolean) => {
@@ -1339,3 +1487,5 @@ setInterval(() => void syncExitRequest(), 400);
 
 void sampleGaze();
 setInterval(() => void sampleGaze(), 90);
+void pollMusicBridge();
+setInterval(() => void pollMusicBridge(), MUSIC_POLL_MS);

@@ -1,3 +1,7 @@
+import { drawMusicEye, drawMusicNotes, type MusicPose } from './musicMotion';
+import { EARPODS_MODEL_ID, type WornHeadphones } from './accessories';
+import { drawWornEarPods, type EarCenters } from './earPods';
+import { drawHeadphoneCups, drawHeadphoneBand } from './overEarHeadphones';
 import {
   drawKeyboard, keyboardCenterX, referenceKeyPoint, typingShiftFor,
   type Facing, type KeyboardBackground, type KeyboardLayout, type KeyboardStyle, type KeyPlacement,
@@ -87,6 +91,7 @@ export interface HeadHitArea {
 interface HeadPaths {
   outline: Path2D;
   cheeks: Path2D;
+  musicCheeks: Path2D;
   chin: Path2D;
 }
 
@@ -123,6 +128,7 @@ function makeHeadPaths(segments: readonly number[][]): HeadPaths {
   return {
     outline: new Path2D(cheeks + chin + ' Z'),
     cheeks: new Path2D(cheeks),
+    musicCheeks: new Path2D(cheeks + ' q -7 1 -14 1.5'),
     chin: new Path2D(`M ${chinStart}${chin}`),
   };
 }
@@ -241,7 +247,7 @@ const rubEyes = new Path2D(`
 const rubMouth = new Path2D('M 94 106.8 C 96 104.7 98.5 104.7 100.6 106.7');
 const sweatDrop = new Path2D('M -2.5 -1.8 C -3.1 0.5 -1.8 3.3 0.3 3.3 C 2.5 3.3 3.2 0.8 1.8 -2.3');
 
-function drawBubuEar(ctx: CanvasRenderingContext2D, x: number, tilt: number, y: number): void {
+export function drawBubuEar(ctx: CanvasRenderingContext2D, x: number, tilt: number, y: number): void {
   ctx.fillStyle = ink;
   oval(ctx, x, y, 16, 16.5, tilt);
   ctx.fillStyle = colors.布布.fur;
@@ -333,6 +339,7 @@ function drawPhoneSweat(ctx: CanvasRenderingContext2D, beat: number, opacity: nu
 }
 
 interface HeadRenderResult {
+  earPods?: { ears: EarCenters; turn: number };
   hitArea: HeadHitArea;
   transform: DOMMatrix;
   paths: HeadPaths;
@@ -343,6 +350,7 @@ function drawHead(
   bothExtended: number, neckLift: number, character: Character, facing: Facing, rub: HeadRubMotion,
   sweat: SweatMotion | null, bodyPaths: readonly Path2D[] | undefined, gather = 0, align = 0,
   deskIdle?: BearIdlePose | null, gazeOffset?: Point,
+  headphones: WornHeadphones = null, music?: MusicPose,
 ): HeadRenderResult {
   const rightReach = right?.reach ?? 0;
   const rightTurn = rightReach * (right?.headTurn ?? 0);
@@ -386,8 +394,8 @@ function drawHead(
     .scaleSelf(1 - 0.012 * align, 1 - 0.045 * align).translateSelf(-120, -84)
     .translateSelf(
     120 + mix(-10 * leftTurn + 3.5 * rightTurn, -1.6, rub.amount) + rub.x * 0.13 + (rub.stroke ?? 0) * 0.045 + idleDx * (1 - rub.amount),
-    145 + mix(drop, -neckLift, rub.amount) + rub.y * 0.075 + idleDy * (1 - rub.amount),
-  ).rotateSelf(((angle + idleRot) * (1 - rub.amount) + rub.x * 0.00065 + (rub.stroke ?? 0) * 0.00075) * 180 / Math.PI)
+    145 + (music?.bob ?? 0) + mix(drop, -neckLift, rub.amount) + rub.y * 0.075 + idleDy * (1 - rub.amount),
+  ).rotateSelf(((angle + idleRot) * (1 - rub.amount) + rub.x * 0.00065 + (rub.stroke ?? 0) * 0.00075) * 180 / Math.PI + (music?.tilt ?? 0))
     .scaleSelf((1 + 0.014 * squeeze) * mix(idleScaleX, 1, rub.amount), (1 - 0.028 * squeeze) * mix(idleScaleY, 1, rub.amount))
     .translateSelf(-120, -145);
   if (facing === 'right') transform.translateSelf(244, 0).scaleSelf(-1, 1);
@@ -415,6 +423,19 @@ function drawHead(
   const eatEarL = eatPose ? eatPose.earLift * 2.5 : 0;
   const eatEarR = eatPose ? eatPose.earLift * 1.7 : 0;
   const eatEarTilt = eatPose ? eatPose.earLift * 0.055 : 0;
+  // v1.35.0-dev：耳机配饰（上游 accessories/overEarHeadphones）。耳罩与耳塞都按实际耳心定位。
+  const hpTurn = centered ? 0.5 : 0;
+  const resolvedHpColor = headphones === EARPODS_MODEL_ID ? null : headphones;
+  const hpLeftEar = {
+    x: mix(centered ? 69 : (isBubu ? bubuLeftEarX : 67), leftEarX, gather) - eatEarL * 0.25,
+    y: mix(isBubu ? 40 : 41, leftEarY, gather) - eatEarL,
+  };
+  const hpRightEar = {
+    x: rightEarX + eatEarR * 0.2,
+    y: rightEarY + (centered && !isBubu ? 1 : 0) - eatEarR,
+  };
+  const earPods = headphones === EARPODS_MODEL_ID ? { ears: { leftEar: hpLeftEar, rightEar: hpRightEar }, turn: hpTurn } : undefined;
+  if (resolvedHpColor) drawHeadphoneBand(ctx, resolvedHpColor, 0, hpTurn);
   if (isBubu) {
     drawBubuEar(ctx, mix(centered ? 69 : bubuLeftEarX, leftEarX, gather) - eatEarL * 0.25, -0.32 - eatEarTilt, mix(40, leftEarY, gather) - eatEarL);
     drawBubuEar(ctx, rightEarX + eatEarR * 0.2, (centered ? 0.32 : nearEarTilt) + eatEarTilt, rightEarY - eatEarR);
@@ -455,9 +476,9 @@ function drawHead(
         'evenodd',
       );
     }
-    ctx.stroke(paths.cheeks);
+    ctx.stroke(music ? paths.musicCheeks : paths.cheeks);
     // 下巴描边保持同一宽度，进入胸口或手臂的部分由身体轮廓裁掉。
-    if (!sleep || sleep.pawFold < 0.7) {
+    if (!music && (!sleep || sleep.pawFold < 0.7)) {
       const toHead = transform.inverse();
       for (const body of bodyPaths ?? []) {
         const outside = new Path2D();
@@ -466,7 +487,7 @@ function drawHead(
         ctx.clip(outside, 'evenodd');
       }
     }
-    ctx.stroke(paths.chin);
+    if (!music) ctx.stroke(paths.chin);
     ctx.restore();
   } else {
     ctx.stroke(outline);
@@ -488,7 +509,10 @@ function drawHead(
       ctx.translate(-111, -109);
     }
     ctx.lineWidth = 2.9;
-    if (whistle) {
+    if (music && music.lid > 0.001) {
+      drawMusicEye(ctx, 84.5, centered ? 109 : 108.5, music.lid);
+      drawMusicEye(ctx, 137.5, centered ? 109 : 109.5, music.lid);
+    } else if (whistle) {
       drawWhistleEye(ctx, 84.5, centered ? 109 : 108.5, whistle);
       drawWhistleEye(ctx, 137.5, centered ? 109 : 109.5, whistle);
     } else if (nosePick) {
@@ -530,6 +554,7 @@ function drawHead(
     }
     ctx.restore();
   }
+  if (resolvedHpColor) drawHeadphoneCups(ctx, resolvedHpColor, 0, true, hpTurn);
   if (sweat && sweat.opacity > 0) drawSweat(ctx, sweat);
   if (phone && phone.sweatOpacity > 0.01) drawPhoneSweat(ctx, phone.sweatBeat, phone.sweatOpacity);
   const shockAlpha = phone?.shockAlpha ?? sleep?.shockAlpha ?? 0;
@@ -542,11 +567,11 @@ function drawHead(
     ctx.lineWidth = 1.65;
     ctx.stroke(rubMouth);
     ctx.restore();
-    drawRubbingPaw(ctx, rub, character);
+    if (!earPods) drawRubbingPaw(ctx, rub, character);
   }
   if (whistle) drawWhistleNotes(ctx, whistle, 1 - rub.amount);
   ctx.restore();
-  return { hitArea, transform, paths };
+  return { earPods, hitArea, transform, paths };
 }
 
 function shoulderUnderHead(shoulder: Point, control: Point, overlap: number): Point {
@@ -871,6 +896,7 @@ export function drawBearScene(
   workstation: Workstation, character: Character, facing: Facing, rub: HeadRubMotion,
   sweat: SweatMotion | null, chair?: ChairMotion, workstationOpacity = 1, deskIdle?: BearIdlePose | null,
   characterOnly = false, gazeOffset?: Point, typingLean = 0,
+  headphones: WornHeadphones = null, music?: MusicPose,
 ): HeadHitArea {
   const { mouse } = workstation;
   const seatBlend = chair?.seatBlend ?? 0;
@@ -928,6 +954,11 @@ export function drawBearScene(
       toBear = bodyTransform.inverse();
     }
   }
+  if (music) {
+    bodyTransform = bodyTransform.translate(music.x, music.y)
+      .translateSelf(120, 187).rotateSelf(music.lean).translateSelf(-120, -187);
+    toBear = bodyTransform.inverse();
+  }
   const left = posePaw(leftMotion, leftReach, false, bothExtended, toBear);
   const right = rightMotion && rightReach > 0 ? posePaw(rightMotion, rightReach, true, bothExtended, toBear) : null;
   positionShoulder(left, neckLift);
@@ -963,8 +994,9 @@ export function drawBearScene(
     ctx.save();
     ctx.globalAlpha *= 1 - seatBlend;
     if (torsoDx !== 0 || torsoDy !== 0) ctx.translate(torsoDx, torsoDy);
-    const localBodies: Path2D[] | undefined = character === '布布' || (character === '一二' && (rub.amount > 0 || noodle !== null))
-      ? [] : undefined;
+    const localBodies: Path2D[] | undefined = character === '布布'
+      ? (!music ? [] : undefined)
+      : (!!music || rub.amount > 0 || noodle !== null) ? [] : undefined;
     if (sleep && sleep.pawFold > 0.005) {
       const torso = drawSleepTorsoAndLeftArm(ctx, sleep);
       localBodies?.push(torso);
@@ -1077,8 +1109,11 @@ export function drawBearScene(
     ctx.restore();
   }
   const head = drawHead(ctx, left, right, bothExtended, neckLift, character, headFacing, rub, sweat, bodyPaths,
-    chair?.swivel ?? 0, chair?.headAlign, deskIdle, gazeOffset);
+    chair?.swivel ?? 0, chair?.headAlign, deskIdle, gazeOffset, headphones, music);
   ctx.restore();
+  if (head.earPods) {
+    drawWornEarPods(ctx, bodyInScene, head.transform, head.earPods.ears, head.earPods.turn);
+  }
   if (nosePick) {
     ctx.save();
     if (!characterOnly && workstationOpacity > 0) clipAboveKeyboard(ctx, -1);
@@ -1122,5 +1157,6 @@ export function drawBearScene(
     }
     drawZzz(ctx, sleep.zzzTime, sleep.zzzFade, bearToScene);
   }
+  if (music) drawMusicNotes(ctx, character, music);
   return head.hitArea;
 }

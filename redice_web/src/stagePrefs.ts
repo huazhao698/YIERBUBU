@@ -1,5 +1,7 @@
 import type { KeyboardLayout } from '../vendor/redice/src/keyboard';
 
+export type StageAccessoryModel = 'off' | 'airpodsMax' | 'earPods' | 'beihaiBear';
+
 export interface StagePrefs {
   layout: KeyboardLayout;
   reverse: boolean;
@@ -8,6 +10,12 @@ export interface StagePrefs {
   gameMode: boolean;
   clickThrough: boolean;
   scale: number;
+  /** v1.35.0-dev：常驻耳机配饰型号；off 表示平时不戴、听歌律动时自动戴 BearPods Max。 */
+  accessoryModel: StageAccessoryModel;
+  /** 配饰配色 id（空串 = 按角色取默认色）：BearPods Max 6 色 / 北海巨熊 4 色。 */
+  accessoryColor: string;
+  /** 检测到系统正在播放音乐时自动进入听歌律动。 */
+  autoMusic: boolean;
 }
 
 type RemoteStageConfig = Partial<StagePrefs>;
@@ -22,7 +30,9 @@ const CACHE_KEY = 'redice.stagePrefs';
 const DEFAULT_PREFS: StagePrefs = {
   layout: '87', reverse: false, enabled: false, response: false,
   gameMode: false, clickThrough: false, scale: 1,
+  accessoryModel: 'off', accessoryColor: '', autoMusic: true,
 };
+const ACCESSORY_MODELS: readonly StageAccessoryModel[] = ['off', 'airpodsMax', 'earPods', 'beihaiBear'];
 // 固定档位用于一键切换；滑块/数字输入允许 20%–150% 的连续值。
 export const STAGE_SCALES = [0.2, 0.35, 0.5, 0.75, 1, 1.5] as const;
 export const STAGE_SCALE_MIN = 0.2;
@@ -54,6 +64,10 @@ function normalize(parsed: Partial<StagePrefs>, fallback = DEFAULT_PREFS): Stage
     gameMode: Boolean(parsed.gameMode ?? fallback.gameMode),
     clickThrough: Boolean(parsed.clickThrough ?? fallback.clickThrough),
     scale: clampScale(parsed.scale ?? fallback.scale),
+    accessoryModel: ACCESSORY_MODELS.includes(parsed.accessoryModel as StageAccessoryModel)
+      ? parsed.accessoryModel as StageAccessoryModel : fallback.accessoryModel,
+    accessoryColor: typeof parsed.accessoryColor === 'string' ? parsed.accessoryColor : fallback.accessoryColor,
+    autoMusic: Boolean(parsed.autoMusic ?? fallback.autoMusic),
   };
 }
 
