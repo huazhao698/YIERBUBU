@@ -1,5 +1,17 @@
 # 更新日志
 
+## v1.33.0（2026-12-21）
+
+### 叠叠乐演出（双只叠罗汉 / 单只起跳欢呼）
+
+- **叠叠乐编排 `head_stack.py`（新增）**：纯计算模块（不依赖 Tk / PIL）。总时长 4400 ms：预备 620 ms → 起跳 540 ms → 落掌 → 压住 `releaseStartMs=440 ms` → 松掌 185 ms → 返跳 530 ms → 余韵 2085 ms；`make_layout(w, h, box, dual, main_slot)` 固定主角色 86% + 同伴 50% 比例并自动收进画布（600×300 时 fit≈0.708，主≈183 px、同伴≈106 px）；`pose_at(...)` 输出逐帧姿态（角色位置 / 尺寸 / 挤压 / 旋转 / 伸手 / 落掌点 / 爪印误差 / 拍飞进度）；`HeadStackShow` 管生命周期与 `takeoff / impact / release / push / land / done` 事件；`knock_ms_for_model` 区分 AirPods Max 460 ms 与 EarPods 300 ms。
+- **矢量渲染 `classic_rig.py`**：新增 `start_head_stack(now, jumper)`（双只按场次 yier / bubu 交替，单只降级为原地起跳举手欢呼）、`head_stack_active(now)`、`cancel_head_stack(now)` 与 `_render_head_stack`。压住阶段主角被踩扁（`main_sy<0.93`、`main_sx>1.05`）并表情挤压，同伴用官方拆件手臂按肩点 / 落掌点 `_stamp_arm` 盖双臂，落掌位置误差恒为 0（验收线 ≤6 px）；起跳缩身在弧线前 42% 完成、返跳放大在 70% 后才增长，避免顶出画布；余韵弹跳做画布内 clamp。戴耳机时落掌瞬间拍飞耳机（抛物线旋转渐隐 + 星星），演完 `_acc.reset(now)` 复位为未戴、由窗口层下一拍按配置重新戴上，栈期间窗口层的 `set_headphones_wanted` 被忽略；没戴耳机则冒星星 / 爱心粒子。实测双只全 125 帧渲染均值约 4 ms/帧（预算 40 ms）。
+- **渲染源 `render_source.py`**：新增 `STACK_VEC = "stack_vec"` 状态与 `on_head_stack(jumper, snapshot, now)` / `cancel_stack(now)`；4400 ms 自动退出：还在听歌回 `MUSIC_VEC`，否则交叉淡化回 GIF；点击反应 `on_reaction`、开始打字 `on_typing_start`、贴纸档 / 禁止矢量、切班等都会立刻打断并回站立，贴纸档 `on_head_stack` 返回 False。
+- **窗口层 `pet_window.py`**：`PetCanvas` 新增 `trigger_head_stack / cancel_head_stack / head_stack_active`；`_begin_idle("headStack")` 在皮肤查找之前分流到 `_begin_head_stack_idle()`——不换皮肤、不写 config、不换形象；`_end_idle` 先撤气泡再取消演出；`_idle_kind_allowed` 尊重 `enable_head_stack` 与减弱动态；`_auto_block_reason`、`_typing_tick`、`_breath_tick`、`_music_blocked` 都把叠叠乐当作进行中的矢量演出处理；右键菜单（普通菜单 + 原生兜底菜单）新增「🧸 叠叠乐」随时点播，失败时提示贴纸档 / 减弱动态。
+- **调度 `auto_behavior.py`**：`DURATIONS["headStack"]=4.4`、`MIN_GAP=300.0 s`、加入 `SHORT_KINDS`（不进长待机与连招链），五时段情境权重 0.6 / 0.6 / 0.7 / 0.4 / 0.3；`_pick_short` 中叠叠乐固定 0.6× 权重，不被「很久没播」的 1.6× 提权翻上来。`idle_assets.py` 登记 `BEHAVIOR_ASSETS["headStack"]` 三模式均为不换皮肤的矢量演出。
+- **设置与配置**：`config.py` 与 `data_default/config.json` 新增 `enable_head_stack`（默认开）；设置页「外观与互动」新增「🧸 叠叠乐演出（v1.33）」小节。
+- **测试与文档**：新增 `tests/test_v133_head_stack.py`（40 项）覆盖时间轴边界、布局比例与画布适配、落掌误差、压扁与松掌、起跳返跳弧线、单只降级、拍飞时序、事件轮询、ClassicRig 双只 / 单只渲染、耳机拍飞后重戴、中途打断、连续 5 次无漂移、逐帧耗时、RenderSource 进入 / 4400 ms 自动退出 / 点击与打字打断 / 贴纸档拒绝 / 结束后回律动、调度冷却与低权重、配置模板同步、窗口层分支与菜单接线。`selftest_exe.py` 新增 `head-stack` 自检项。全量 **382 + 40 = 422 passed, 5 subtests passed**；`tools/audit_exceptions.py --check` 通过。README / README_EN 新增叠叠乐章节并同步 v1.33.0。
+
 ## v1.32.0（2026-12-21）
 
 ### 耳机配饰与听歌律动
