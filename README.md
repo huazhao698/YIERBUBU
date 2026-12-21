@@ -4,7 +4,7 @@
 
 **简体中文** · [English](README_EN.md)
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo哥♥一二姐桌面宠物 v1.33.0" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo哥♥一二姐桌面宠物 v1.34.0" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
@@ -15,7 +15,7 @@
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-当前版本 **v1.33.0** · 2026-12-21
+当前版本 **v1.34.0** · 2026-12-21
 
 ### [⬇ 立即下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -204,24 +204,77 @@
 十五套键盘、八种鼠标外形（标准三键、小巧便携、人体工学、猫耳造型、垂直工学、电竞宽体、圆滚滚、兔耳造型）、八种表面与十二种配色；小尺寸时自动浮出完整键盘，双爪跟着按键落下，滚轮有方向刻度。
 </td>
 <td valign="top">
-<h3>🌌 键鼠舞台</h3>
-键盘带底板投影和键帽高光，按键时会在舞台上方浮起键帽与光锥投影，投影配色跟随当前键盘样式；鼠标滚轮会给出方向反馈；一二/布布的眼睛和头会跟着鼠标指针轻轻偏移。舞台设置里可以直接切换十六套键帽样式、八种鼠标材质与十四种色调，切换即时生效。退出桌宠时一二/布布会先演完「蹬桌下班」再退出。
+<h3>🎨 预设搭配参考</h3>
+暗夜金属 + 碳纤维 + 香槟金 · 霓虹侧透 + 霓虹光效 + 电光青 · 樱花果冻 + 珠光贝母 + 樱花粉 · 黑金限定 + 金属拉丝 + 暖金。经典桌宠与键鼠舞台各自记住自己的外观，互不影响。
+</td>
+</tr>
+</table>
+
+设置页 → 外观 →「键鼠响应」里可选 **经典桌宠 / 键鼠舞台 / 关闭**，两种模式互斥；右键菜单和托盘也能单独开关经典键鼠。
+
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
+
+---
+
+## 🌌 键鼠舞台
+
+键鼠舞台是坐在桌面上的大键盘加立体一二/布布：你按下的每一个键都会在舞台上同步演出，鼠标移动、点击、滚轮和侧键也都有对应反馈。
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<h3>⌨️ 16 种键盘样式</h3>
+经典实色、冰晶透明、霓虹侧透、霓虹粉紫、霓虹青蓝、樱花果冻、暗夜金属、复古灰白、极简纯白、奶茶布丁、海盐冰蓝、抹茶奶绿、葡萄汽水、草莓牛奶、落日橘粉、黑金限定；支持 60 / 87 / 98 / 104 / 108 五种配列与键鼠反向（面向桌宠）开关，切换即时生效。
+</td>
+<td width="50%" valign="top">
+<h3>🖱 8 种鼠标质感 × 14 种配色</h3>
+八种表面质感：经典磨砂、半透冰感、霓虹光效、果冻透光、金属拉丝、糖果亮面、碳纤维、珠光贝母；十四种色调（含「跟随角色」）：一二粉、布布青、奶咖、焦糖、薰衣草、薄荷青、青柠、香槟金、蜜桃粉、莓果红、樱花粉、海盐蓝、抹茶绿。
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>✨ 按键投影：长按拖尾与连击叠层</h3>
+每按下一个键，对应键帽会从键盘面浮起，带一束光锥和投影键帽；光锥与键帽浮起方向贴合键盘平面的透视倾角，而不是死板贴屏幕竖直向上。<br>
+按住不放：光锥沿键盘面拉长到约 2 倍并亮起渐变拖尾，松手后余辉在 0.36 秒内渐隐；同一按键 0.46 秒内连击最多叠 3 层（键帽叠影 + 光锥根部叠弧）。<b>投影配色始终跟随当前键盘样式的主色</b>（黑金限定是金、霓虹青蓝是青、樱花果冻是粉……）。
+</td>
+<td valign="top">
+<h3>🖱 滚轮与侧键反馈</h3>
+滚轮上滚 / 下滚的刻度胶囊随当前键盘主色、副色变化，不再是固定粉青双色；鼠标侧键（◀ 后退 / ▶ 前进）有独立胶囊指示，按下点亮并带光晕，松手后渐隐。<br>
+深色不透明皮肤（暗夜金属、黑金限定）补了四周内阴影、暖色内描边与细噪点，不再是糊成一片的纯黑。
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>👀 视线跟随</h3>
+一二/布布的眼睛和头会跟着系统光标轻轻偏移（单位圆限幅 + 缓动 + 限速，位移约 ±3.2px / ±2.2px）；待机、互动、窗口穿透或退场时平滑回正，不会猛甩头。
+</td>
+<td valign="top">
+<h3>🖼 背景裁剪与缩放用法</h3>
+舞台设置 →「键盘」页：「显示方式」选平铺（保留完整双主角）或铺满（裁剪取景）；「左右裁剪」「上下裁剪」各 0–100% 决定取景焦点，「画面缩放」100%–250% 对两种模式都生效。整台舞台的尺寸在「舞台」页调：20%–150%，固定档位、滑杆和精确数值三向同步；键盘配列（60 / 87 / 98 / 104 / 108）与键鼠反向也在「舞台」页。
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>⚙️ 入口</h3>
+在舞台窗口内右键 →「舞台设置」（或舞台菜单 →「舞台设置」）；或 设置 → 外观 →「键鼠响应」选「键鼠舞台」；托盘右键可快速「开启 / 关闭键鼠舞台」。舞台设置分「舞台 / 键盘 / 鼠标」三页，调完即时生效、不用重启。
+</td>
+<td valign="top">
+<h3>🌙 退场与性能</h3>
+退出桌宠时先播完「蹬桌下班」再真正退出（托盘、设置、快捷键、右键菜单四条路径一致）。舞台窗口不可见时自动暂停绘制，可见时限制在约 30 fps，日常挂机更省电。
 </td>
 </tr>
 </table>
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_keyboards.png?v=1251" width="100%" alt="键鼠舞台 16 套键盘样式预览">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_keyboards.png?v=1340" width="100%" alt="键鼠舞台 16 套键盘样式预览">
 </p>
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_finish.png?v=1251" width="72%" alt="键鼠舞台 8 种鼠标材质预览"><br>
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_tone.png?v=1251" width="78%" alt="键鼠舞台 14 种鼠标配色预览">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_finish.png?v=1340" width="72%" alt="键鼠舞台 8 种鼠标材质预览"><br>
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_tone.png?v=1340" width="78%" alt="键鼠舞台 14 种鼠标配色预览">
 </p>
 
 <sub>以上预览图由舞台真实绘制代码渲染，实际效果会随按键/点击高亮与角色配色变化。</sub>
-
-设置页 → 外观 →「键鼠响应」里可选 **经典桌宠 / 键鼠舞台 / 关闭**，两种模式互斥；右键菜单和托盘也能单独开关经典键鼠。
 
 <p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
 
@@ -251,7 +304,7 @@
 | 项目 | 说明 |
 |---|---|
 | 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| 当前版本 | v1.33.0 |
+| 当前版本 | v1.34.0 |
 | 系统 | Windows 10 / 11（64 位） |
 | 安装 | 无需安装，双击运行 |
 | 数据位置 | `%APPDATA%\BubuYier`，素材与配置都可直接编辑 |
@@ -292,7 +345,7 @@
 v1.23.1 已修复关于页空白和模态卡死问题；如果仍遇到，结束残留进程后重新打开即可。
 
 **皮肤切换后没变化？**  
-v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.33.0 即可。
+v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.34.0 即可。
 
 **素材想换成自己的图？**  
 右键菜单 → 素材库 → 打开素材库文件夹；按 `表情包库/静态`、`表情包库/动态`、`插画库` 分类放入 PNG/GIF，再点「刷新素材库」。

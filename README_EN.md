@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · **English**
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo & Yier Desktop Pet v1.33.0" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo & Yier Desktop Pet v1.34.0" width="100%">
 
 <h1>NoNo ♥ Yier Desktop Pet</h1>
 
@@ -15,7 +15,7 @@ Yier and Bubu will nuzzle your mouse, type along with your keyboard, and quietly
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-Current version **v1.33.0** · Dec 21, 2026
+Current version **v1.34.0** · Dec 21, 2026
 
 ### [⬇ Download YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -204,24 +204,77 @@ Eight finishes — Classic Matte, Frosted Ice, Neon Glow, Jelly, Brushed Metal, 
 Fifteen keyboards, eight mouse shapes (Standard, Compact, Ergonomic, Cat Ears, Vertical, Gamer Wide, Cute Round, Bunny Ears), eight finishes, and twelve palettes. At smaller sizes a full keyboard floats out and both paws follow your keys; the scroll wheel shows direction ticks.
 </td>
 <td valign="top">
-<h3>🌌 Keyboard Stage</h3>
-Keys get base shadows and top-edge highlights, and every key press pops a floating keycap with a light-cone projection colored to match the current keyboard style. The mouse wheel gives direction feedback, and Yier/Bubu's eyes and head drift gently toward your cursor. Switch among sixteen keycap styles, eight mouse finishes, and fourteen tones right from the stage settings — changes apply instantly. Quitting plays the full kick-off-work exit animation before the pet leaves.
+<h3>🎨 Preset Combos to Try</h3>
+Midnight Metal + Carbon Fiber + Champagne Gold · Neon Side-Glow + Neon Glow + Electric Cyan · Sakura Jelly + Pearl + Sakura Pink · Black Gold + Brushed Metal + Warm Gold. The classic pet and the Keyboard Stage each remember their own look independently.
+</td>
+</tr>
+</table>
+
+Choose **Classic / Keyboard Stage / Off** under Settings → Appearance → "Keyboard & Mouse Response". The two modes are mutually exclusive, and the classic keyboard can also be toggled separately from the right-click menu and tray.
+
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
+
+---
+
+## 🌌 Keyboard Stage
+
+The Keyboard Stage is a full-size keyboard sitting on your desktop with three-dimensional Yier and Bubu: every key you press plays out on stage in real time, and mouse movement, clicks, the wheel and side buttons all respond too.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<h3>⌨️ 16 Keyboard Styles</h3>
+Classic Solid, Crystal Clear, Neon Side-Glow, Neon Pink-Purple, Neon Cyan-Blue, Sakura Jelly, Midnight Metal, Retro Gray, Minimal White, Milk Tea, Ocean Ice, Matcha Latte, Grape Soda, Strawberry Milk, Sunset Peach, Black Gold. Five layouts (60 / 87 / 98 / 104 / 108) and a keys-mouse reversal toggle for facing the pet; the switch applies instantly.
+</td>
+<td width="50%" valign="top">
+<h3>🖱 8 Mouse Finishes × 14 Tones</h3>
+Eight finishes: Classic Matte, Frosted Ice, Neon Glow, Jelly, Brushed Metal, Candy Gloss, Carbon Fiber, Pearl. Fourteen tones (including "Follow Character"): Yier Pink, Bubu Mint, Milk Coffee, Caramel, Lavender, Mint Cyan, Lime, Champagne Gold, Peach Pink, Berry Red, Sakura Pink, Ocean Blue, Matcha Green.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>✨ Key Projections: Hold Trails & Combo Stacks</h3>
+Every key press lifts its keycap off the deck with a light cone and a projected keycap; the cone and the cap lift along the keyboard plane's perspective tilt instead of rigidly pointing straight up the screen.<br>
+Hold a key: the cone stretches to about twice its length along the deck and a gradient trail lights up; after release the afterglow fades out in 0.36 s. Rapid presses of the same key within 0.46 s stack up to 3 layers (keycap echoes + arcs at the cone base). <b>Projection colors always follow the current keyboard style's primary color</b> (gold for Black Gold, cyan for Neon Cyan-Blue, pink for Sakura Jelly…).
+</td>
+<td valign="top">
+<h3>🖱 Wheel & Side-Button Feedback</h3>
+Scroll-up / scroll-down ticks on the wheel now follow the current keyboard's primary and secondary colors instead of fixed pink/cyan; mouse side buttons (◀ Back / ▶ Forward) get their own capsule indicators that light up with a glow on press and fade after release.<br>
+The opaque dark skins (Midnight Metal, Black Gold) gained inner shadows, a warm inner rim and fine noise so they no longer collapse into a flat black slab.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>👀 Gaze Tracking</h3>
+Yier/Bubu's eyes and head drift gently toward the system cursor (unit-circle clamp + easing + speed limit, roughly ±3.2 px / ±2.2 px); they ease back to center when idle, interacting, in click-through mode or during exit — no sudden head snaps.
+</td>
+<td valign="top">
+<h3>🖼 Crop & Zoom Usage</h3>
+Stage settings → Keyboard: Display mode "Tile" (keeps both characters in frame) or "Fill" (cropped framing); Crop X and Crop Y (0–100% each) set the framing focus, and Picture zoom (100%–250%) applies to both modes. Overall stage size is adjusted on the Stage tab (20%–150%): fixed presets, the slider and the exact number box stay in sync. Keyboard layouts (60 / 87 / 98 / 104 / 108) and the keys-mouse reversal toggle live on the Stage tab too.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>⚙️ Entry Points</h3>
+Right-click inside the stage window → "Stage Settings" (or the stage menu → "Stage Settings"); or Settings → Appearance → "Keyboard & Mouse Response" → "Keyboard Stage"; the tray right-click menu can quickly toggle "Turn Keyboard Stage on / off". Stage settings has Stage / Keyboard / Mouse tabs, and every change applies live without restarting.
+</td>
+<td valign="top">
+<h3>🌙 Exit & Performance</h3>
+Quitting plays the full "kick off work" exit animation before the pet actually leaves (tray, settings, hotkey and right-click menu all share the same path). Rendering pauses automatically while the stage window is hidden and is capped at about 30 fps while visible, so idle time costs less power.
 </td>
 </tr>
 </table>
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_keyboards.png?v=1251" width="100%" alt="Keyboard Stage 16 keyboard styles preview">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_keyboards.png?v=1340" width="100%" alt="Keyboard Stage 16 keyboard styles preview">
 </p>
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_finish.png?v=1251" width="72%" alt="Keyboard Stage 8 mouse finishes preview"><br>
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_tone.png?v=1251" width="78%" alt="Keyboard Stage 14 mouse tones preview">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_finish.png?v=1340" width="72%" alt="Keyboard Stage 8 mouse finishes preview"><br>
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme/stage_mouse_tone.png?v=1340" width="78%" alt="Keyboard Stage 14 mouse tones preview">
 </p>
 
 <sub>Previews are rendered by the stage's real drawing code; in use, highlights react to your keys and clicks and colors may shift with the character.</sub>
-
-Choose **Classic / Keyboard Stage / Off** under Settings → Appearance → "Keyboard & Mouse Response". The two modes are mutually exclusive, and the classic keyboard can also be toggled separately from the right-click menu and tray.
 
 <p align="right"><a href="#readme-top">↑ Back to top</a></p>
 
@@ -251,7 +304,7 @@ Choose **Classic / Keyboard Stage / Off** under Settings → Appearance → "Key
 | Item | Details |
 |---|---|
 | Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| Current version | v1.33.0 |
+| Current version | v1.34.0 |
 | OS | Windows 10 / 11 (64-bit) |
 | Installation | None — just double-click to run |
 | Data location | `%APPDATA%\BubuYier` — assets and config are directly editable |
@@ -292,7 +345,7 @@ Make sure "Click-through" is off. When enabled, mouse events pass straight to th
 v1.23.1 fixes the blank About page and modal lock-up. If you still hit it, end any leftover process and reopen.
 
 **Colors didn't change after switching skins?**  
-Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.33.0.
+Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.34.0.
 
 **Can I use my own images?**  
 Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF files into `表情包库/静态`, `表情包库/动态`, or `插画库`, then click "Refresh Asset Library".

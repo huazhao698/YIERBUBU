@@ -1,5 +1,19 @@
 # 更新日志
 
+## v1.34.0（2026-12-21）
+
+### 键鼠舞台全面升级（A 档文档/设置 + B 档舞台前端 + 外壳 CI 出包）
+
+- **投影增强 `redice_web/src/projectionFx.ts`（新增）**：按键投影从 `main.ts` 抽成独立层——`StageKeyProjection` 记录键位、开始时间、连击叠层、是否按住与松键时间；同一按键 0.46 秒内连击最多叠 3 层（键帽叠影 + 光锥根部叠弧），同时最多 6 枚投影。光锥改用 `ctx.rotate(angle)` 沿键盘平面的透视深度轴（`keyboardDepthAngle`）倾斜，键帽浮起方向用 `upVectorForDepthAngle()` 换算，不再死板贴屏幕竖直向上。按住不放：`holdRamp()` 缓出把光锥拉长到约 2 倍并叠渐变拖尾；松手后 `trailStrength()` 让余辉在 0.36 秒内渐隐。
+- **纯计算核心 `redice_web/src/stageFxCore.ts`（新增）**：连击叠层 `nextComboStack`、长按缓出 `holdRamp`、拖尾衰减 `trailStrength`、投影寿命 `projectionExpiresAt`、贴合键盘面的浮起向量 `upVectorForDepthAngle`、视线缓动 `stepGaze`（径向限幅到单位圆、rate 8.5 / 6.0、最大速度 7/s、dt 非有限值归零防 NaN）与像素限幅 `gazePixels`（±3.2 / ±2.2 px）、帧率闸门 `allocateFrame`（30 fps 上限、不可见暂停、恢复首帧立即放行）。配套 Node 单元测试 `redice_web/tests/stageFxCore.test.mjs`（10 项，`node --test` 实跑；写测试时实测发现并修复了 `dt=NaN` 会传出 NaN 的缺陷）。
+- **舞台主程序 `redice_web/src/main.ts`**：接入投影增强层并与真实按住态同步（`syncStageHeld`）；滚轮上/下刻度配色改为跟随当前键盘样式的主色 / 副色（不再写死粉青）；鼠标侧键（◀ 后退 / ▶ 前进）新增独立胶囊指示，按下点亮带光晕、松手渐隐，外壳未上报时以 DOM `mousedown/mouseup` button 3/4 兜底；视线跟随改走 `stepGaze` 缓动，待机 / 互动 / 穿透 / 退场时平滑回正；渲染循环加 `allocateFrame` 30 fps 闸门与 `visibilitychange` 隐藏暂停；`window.petGetFx` 扩展 `holdingCount / maxStack / wheelColors / sideButtons / frames / hiddenPaused`，新增 `window.petFxStats` 便于诊断。
+- **深色皮肤 `redice_web/vendor/redice/src/keyboard.ts`**：新增 `keyboardFxColors(character, style)` 统一导出投影/滚轮/侧键配色；暗夜金属、黑金限定两种不透明深色皮肤在底板之后加 `drawDarkDeckFinish()`——四边内阴影、顶沿暖色反射、确定性 LCG 细噪点（64×64 平铺）与 1.4px 内描边，不再是糊成一片的纯黑。
+- **设置文案（A 档）**：`redice_web/src/petUi.ts` 键盘页/鼠标页补推荐搭配与配色跟随提示（投影、长按拖尾、滚轮与侧键刻度随键盘样式配色）；`settings_dialog.py` 在「⌨️ 按键浮空投影」后新增同款推荐搭配说明；`ui_text.py` / `ui_text_en.json` 补齐 en 与 zh-TW 翻译。
+- **Tauri 外壳侧键与图标**：`redice_tauri/src/input.rs` 扩展鼠标原始输入掩码与按键表（10 项），新增 `MouseButton::Back / Forward`（RI_MOUSE_BUTTON_4/5）；`tauri.conf.json` 打包图标从绝对路径改成相对路径 `icons/icon.ico`，使 CI 可编译。
+- **外壳 CI 出包**：新增 `.github/workflows/build-stage.yml`（workflow_dispatch，windows-latest，Node 22 + Rust stable，`npm ci && npm run build` → `cargo build --release --locked` → 上传 `redice-tauri-<version>` artifact，含 `redice_tauri.exe` 与 `WebView2Loader.dll`）。`tools/release.py` 新增 `sync_stage_sources()` 与 `--sync-stage-only`，把 `redice_web` / `redice_tauri` 源码与工作流同步进公开仓库以支持云端编译；`redice_tauri/build_info.json` 记录外壳版本、CI run 地址、大小与 SHA256。
+- **文档**：README / README_EN 扩写「🌌 键鼠舞台」独立章节（16 套键盘样式、8 鼠标质感 × 14 配色、长按拖尾与连击叠层、滚轮与侧键反馈、视线跟随、背景裁剪与缩放用法、入口、退场与 30 fps 性能说明、预览图 `?v=1340`），「🎹 键鼠也能换装」补预设搭配参考并同步版本号到 v1.34.0。
+- **测试**：新增 `tests/test_v134_stage.py`（18 项：Node 实跑 10 项纯计算用例、前端源码契约、深色皮肤、dist 构建内容、Tauri 配置与侧键、外壳哈希记录、CI 工作流与发布脚本、README/CHANGELOG/设置翻译）。
+
 ## v1.33.0（2026-12-21）
 
 ### 叠叠乐演出（双只叠罗汉 / 单只起跳欢呼）
