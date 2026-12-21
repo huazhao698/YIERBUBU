@@ -1,0 +1,1341 @@
+import {
+  drawBearScene, drawSceneChair, pawTelemetry, scene, type Character, type HeadHitArea, type PawMotion,
+  type Workstation,
+} from '../vendor/redice/src/bearScene';
+import { drawEntrance, entranceMs } from '../vendor/redice/src/entrance';
+import { drawExit, exitMs, releaseExitBuffer } from '../vendor/redice/src/exit';
+import {
+  addStageKeyProjection, clearStageKeyProjections, drawStageKeyProjections, summarizeProjections,
+  syncStageHeld, type StageKeyProjection,
+} from './projectionFx';
+import {
+  FRAME_MIN_MS, FRAME_TARGET_FPS, allocateFrame, gazePixels, stepGaze, type GazeState,
+} from './stageFxCore';
+import { drawFishingFrame } from '../vendor/redice/src/fishing';
+import { fishingChairMotion, fishingEnterMs, fishingHandoff } from '../vendor/redice/src/fishingChairMotion';
+import { drawCheekRubFrame } from '../vendor/redice/src/cheekRub';
+import { cheekRubDurationMs } from '../vendor/redice/src/cheekRubMotion';
+import { drawStretchFrame } from '../vendor/redice/src/stretch';
+import { stretchChairMotion, stretchDurationMs } from '../vendor/redice/src/stretchMotion';
+import { drawMakeupFrame } from '../vendor/redice/src/makeup';
+import { makeupDurationMs } from '../vendor/redice/src/makeupMotion';
+import { nosePickDurationMs, nosePickNextFrameIn } from '../vendor/redice/src/nosePick';
+import { smoothStep } from '../vendor/redice/src/drawUtils';
+import {
+  keyForCode, keyHand, keyPoint, keyboardFxColors, type Facing, type KeyboardLayout,
+} from '../vendor/redice/src/keyboard';
+import type { MouseFinish, MouseTone } from '../vendor/redice/src/mouse';
+import {
+  emptyMouseButtonDepths, mouseGripPoint, mouseHome,
+  type MouseButtonDepths, type MousePosition,
+} from '../vendor/redice/src/mouse';
+import { bootstrapKeyboardSkin } from './petUi';
+import { builtinSkins } from './skins';
+import {
+  readLook, writeLook, type KeyboardLook, type LookSettings, type MouseLook,
+} from './look';
+import {
+  cachedStagePrefs, loadStagePrefs, saveStagePrefs, type StagePrefs,
+} from './stagePrefs';
+import {
+  bobaDurationMs, deepSleepIdleMs, deskIdleExitPoseAt, deskIdleFrameMs,
+  deskIdlePoseAt, idleDelayMs, isLateNight, shortIdleCooldownMs, shortIdleMaxMs,
+  shortIdleMinMs, shortIdleTriggerChance, teaDurationMs, type DeskIdlePose, type IdleKind,
+} from '../vendor/redice/src/idleActions';
+import { noodleDurationMs } from '../vendor/redice/src/noodle';
+import { drumstickDurationMs } from '../vendor/redice/src/drumstick';
+import { whistleDurationMs } from '../vendor/redice/src/whistle';
+
+let skinImage: HTMLImageElement | null = null;
+let look: LookSettings = readLook();
+let skinLook: KeyboardLook = structuredClone(look.keyboard);
+let mouseFinish: MouseFinish = look.mouse.finish;
+let mouseTone: MouseTone | 'auto' = look.mouse.tone;
+let stagePrefs: StagePrefs = cachedStagePrefs();
+let layout: KeyboardLayout = stagePrefs.layout;
+let devicesFacePet = stagePrefs.reverse;
+let stageEnabled = stagePrefs.enabled;
+
+export function applyKeyboardSkin(url: string | null, keyboard = skinLook): Promise<void> {
+  return new Promise(resolve => {
+    if (!url) {
+      skinImage = null;
+      resolve();
+      return;
+    }
+    const image = new Image();
+    image.onload = () => {
+      skinImage = image;
+      skinLook = structuredClone(keyboard);
+      resolve();
+    };
+    image.onerror = () => resolve();
+    image.src = url;
+  });
+}
+
+function applyMouseLook(mouse: MouseLook): void {
+  mouseFinish = mouse.finish;
+  mouseTone = mouse.tone;
+}
+
+export function applyLook(next: LookSettings): void {
+  const previousStyle = skinLook.style;
+  look = structuredClone(next);
+  skinLook = structuredClone(next.keyboard);
+  applyMouseLook(next.mouse);
+  writeLook(look);
+  if (skinLook.style !== previousStyle) clearStageKeyProjections(canvasProjections);
+}
+
+export function applyStagePrefs(next: StagePrefs, persist = true): void {
+  stagePrefs = { ...next };
+  layout = stagePrefs.layout;
+  devicesFacePet = stagePrefs.reverse;
+  stageEnabled = stagePrefs.enabled;
+  if (stageScale !== stagePrefs.scale) {
+    stageScale = stagePrefs.scale;
+    resizeStageCanvas();
+  }
+  if (!stageEnabled || !stagePrefs.response || stagePrefs.gameMode) window.petResetInput?.();
+  if (stagePrefs.gameMode) {
+    activeIdle = null;
+    idleExit = null;
+    pendingSleep = false;
+  }
+  if (persist) {
+    lastStageWriteAt = Date.now();
+    void saveStagePrefs(stagePrefs, stagePrefs.scale);
+  }
+}
+
+type PetState = {
+  character?: Character;
+  facing?: Facing;
+  keys?: string[];
+  leftKey?: string | null;
+  rightKey?: string | null;
+  leftPress?: number;
+  rightPress?: number;
+  mouse?: MousePosition;
+  mouseButtons?: MouseButtonDepths;
+  mouseLeft?: boolean;
+  mouseRight?: boolean;
+  rub?: { x: number; y: number; amount: number };
+};
+
+const canvas = document.querySelector<HTMLCanvasElement>('#scene');
+const ctx = canvas?.getContext('2d');
+if (!canvas || !ctx) throw new Error('canvas 2d unavailable');
+
+const state: PetState = {
+  character: '一二',
+  facing: 'center',
+  keys: [],
+  leftKey: null,
+  rightKey: null,
+  leftPress: 0,
+  rightPress: 0,
+  mouse: mouseHome,
+  mouseButtons: emptyMouseButtonDepths,
+  mouseLeft: false,
+  mouseRight: false,
+  rub: { x: 0, y: 0, amount: 0 },
+};
+
+type HandAnim = { aim: { x: number; y: number }; swing: number; pressDepth: number; mouseGrip: number };
+const leftHand: HandAnim = { aim: { x: 0, y: 0 }, swing: 0, pressDepth: 0, mouseGrip: 0 };
+const rightHand: HandAnim = { aim: { x: 0, y: 0 }, swing: 0, pressDepth: 0, mouseGrip: 0 };
+// 手部有自己的上一帧时间：render() 会先刷新帧时间戳，若共用同一个，dt 恒为 0，
+// 爪子就永远停在原位——键盘高亮照常亮、角色却不伸手。
+let lastHandsAt = performance.now();
+let stageScale = stagePrefs.scale;
+let lastStageWriteAt = 0;
+let rubStartedAt = -Infinity;
+let wheelDir = 0;
+let wheelShownUntil = 0;
+const WHEEL_FX_MS = 520;
+// v1.34.0：浮生鼠标侧键（后退 / 前进）反馈；宿主发 mouseButton back/forward 或窗口内 Mouse4/5 都会点亮。
+const sideButtons = { back: false, forward: false };
+const sideFxAt = { back: -Infinity, forward: -Infinity };
+const SIDE_FX_MS = 420;
+// v1.34.0：帧率闸门与隐藏暂停的运行时统计（自检 / petGetFx 可读）。
+const frameStats = {
+  drawn: 0,
+  skippedForFps: 0,
+  hiddenPauses: 0,
+  lastFrameAt: -1,
+  lastDrawnIntervalMs: 0,
+};
+let hiddenPaused = typeof document !== 'undefined' ? document.hidden : false;
+const HEAD_RUB_MS = 1650;
+let entranceStartedAt = performance.now();
+let renderScale = 1;
+let lastHeadHit: HeadHitArea | null = null;
+// v1.25.4：按键投影与「蹬桌下班」退场（v1.34.0 起投影改为 stageFxCore + projectionFx 增强层）。
+const canvasProjections: StageKeyProjection[] = [];
+let exitStartedAt: number | null = null;
+let exitElapsedMs = 0;
+let exitQuitRequested = false;
+// v1.25.5：宿主（托盘/设置/全局快捷键）下发的退出请求也走退场动画。
+let handledExitRequest = 0;
+// v1.26.0：视线跟随。光标归一化坐标 → 平滑后的 gazeOffset。
+// v1.34.0：目标先在单位圆内限幅，再按时间常数缓动 + 限速（见 stageFxCore.stepGaze），
+// 不再与帧率绑定；待机/互动/穿透/退场时视线平滑回正。
+let gazeTarget = { x: 0, y: 0 };
+const gazeSmooth: GazeState = { x: 0, y: 0 };
+let gazeSampled = false;
+let lastGazeAt = performance.now();
+
+async function sampleGaze(): Promise<void> {
+  if (exitStartedAt !== null) return;
+  const invoke = (window as any).__TAURI__?.core?.invoke;
+  if (typeof invoke !== 'function') return;
+  try {
+    const point = await invoke('cursor_gaze');
+    if (!Array.isArray(point) || point.length !== 2) return;
+    const nx = Number(point[0]);
+    const ny = Number(point[1]);
+    if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
+    const clampValue = (value: number) => Math.max(-1, Math.min(1, value));
+    // 保留一点采样死区：光标几乎没动时目标不再抖动。
+    const nextX = clampValue((nx - 0.5) * 2);
+    const nextY = clampValue((ny - 0.5) * 2);
+    gazeTarget = {
+      x: gazeTarget.x * 0.35 + nextX * 0.65,
+      y: gazeTarget.y * 0.35 + nextY * 0.65,
+    };
+    gazeSampled = true;
+  } catch {
+    // 窗口正在销毁时 invoke 会被拒绝：忽略，下一帧重试。
+  }
+}
+
+function gazeOffsetNow(now: number): { x: number; y: number } | undefined {
+  const dt = Math.min(0.1, Math.max(0, (now - lastGazeAt) / 1000));
+  lastGazeAt = now;
+  const active = exitStartedAt === null && !activeIdle && !idleExit && Boolean(window.petKeyLinkEnabled?.());
+  const next = stepGaze(gazeSmooth, gazeTarget, gazeSampled, dt, active);
+  gazeSmooth.x = next.x;
+  gazeSmooth.y = next.y;
+  if (!gazeSampled && Math.abs(next.x) < 0.002 && Math.abs(next.y) < 0.002) return undefined;
+  // 眼珠/头部最大位移约 ±3.2px / ±2.2px，和原版 baseGazeX 的幅度同量级。
+  return gazePixels(next);
+}
+
+function pushKeyProjection(code: string): void {
+  if (exitStartedAt !== null) return;
+  if (!window.petKeyLinkEnabled?.()) return;
+  const key = keyForCode(code, layout);
+  if (!key) return;
+  addStageKeyProjection(
+    canvasProjections, key, state.character ?? '一二', devicesFacePet, layout, skinLook.style, performance.now(),
+  );
+}
+
+function finishExit(): void {
+  if (exitQuitRequested) return;
+  exitQuitRequested = true;
+  releaseExitBuffer();
+  const invoke = (window as any).__TAURI__?.core?.invoke;
+  if (typeof invoke === 'function') {
+    try {
+      void invoke('quit').catch?.(() => {});
+    } catch { /* 浏览器调试环境没有 Tauri，忽略 */ }
+  }
+}
+
+function beginExit(): void {
+  if (exitStartedAt !== null) return;
+  exitStartedAt = performance.now();
+  exitElapsedMs = 0;
+  exitQuitRequested = false;
+  activeIdle = null;
+  idleExit = null;
+  pendingSleep = false;
+  clearStageKeyProjections(canvasProjections);
+  window.petResetInput?.();
+}
+
+type InteractKind = 'noodle' | 'drumstick' | 'tea' | 'boba' | 'whistle' | 'cheekRub'
+  | 'stretch' | 'makeup' | 'nosePick';
+const interactMs: Record<InteractKind, number> = {
+  noodle: noodleDurationMs,
+  drumstick: drumstickDurationMs,
+  tea: teaDurationMs,
+  boba: bobaDurationMs,
+  whistle: whistleDurationMs,
+  cheekRub: cheekRubDurationMs,
+  stretch: stretchDurationMs,
+  makeup: makeupDurationMs,
+  nosePick: nosePickDurationMs,
+};
+
+type ShortIdleKind = InteractKind;
+const shortIdleActions: Record<ShortIdleKind, {
+  durationMs: number; weight: number; ready?: (character: Character) => boolean;
+  nextFrameIn?: (elapsedMs: number) => number;
+}> = {
+  tea: { durationMs: teaDurationMs, weight: 2 },
+  boba: { durationMs: bobaDurationMs, weight: 2 },
+  cheekRub: { durationMs: cheekRubDurationMs, weight: 2 },
+  stretch: { durationMs: stretchDurationMs, weight: 2 },
+  whistle: { durationMs: whistleDurationMs, weight: 1 }, // 吹口哨权重是其他短待机的一半
+  makeup: { durationMs: makeupDurationMs, weight: 2, ready: c => c === '一二' },
+  nosePick: {
+    durationMs: nosePickDurationMs, weight: 2, ready: c => c === '布布',
+    nextFrameIn: elapsedMs => nosePickNextFrameIn(elapsedMs, deskIdleFrameMs),
+  },
+  noodle: { durationMs: noodleDurationMs, weight: 0 },
+  drumstick: { durationMs: drumstickDurationMs, weight: 0 },
+};
+const shortIdleKinds = Object.keys(shortIdleActions) as ShortIdleKind[];
+
+type IdleExit = { kind: 'desk'; at: number; from: DeskIdlePose; manual?: boolean };
+let activeIdle: { kind: IdleKind; startedAt: number; manual?: boolean } | null = null;
+let idleExit: IdleExit | null = null;
+let pendingSleep = false;
+let lastActivityAt = performance.now();
+let lastLongIdle: 'fishing' | 'phone' | null = null;
+let lastShortIdleEndedAt = -Infinity;
+let shortIdleNextAt = performance.now() + randomShortIdleDelay();
+
+function pickShortIdle(character: Character): ShortIdleKind {
+  const available = shortIdleKinds.filter(kind => {
+    const action = shortIdleActions[kind];
+    return action.weight > 0 && (!action.ready || action.ready(character));
+  });
+  let draw = Math.random() * available.reduce((total, kind) => total + shortIdleActions[kind].weight, 0);
+  for (const kind of available) {
+    draw -= shortIdleActions[kind].weight;
+    if (draw < 0) return kind;
+  }
+  return available[available.length - 1] ?? 'tea';
+}
+
+function randomShortIdleDelay(): number {
+  return shortIdleMinMs + Math.random() * (shortIdleMaxMs - shortIdleMinMs);
+}
+
+function isShortIdle(kind: IdleKind): kind is ShortIdleKind {
+  return Object.hasOwn(shortIdleActions, kind);
+}
+
+function resizeStageCanvas(): void {
+  // 600×500 画布上 87 键帽的字母只有 5–6px：固定 2× 超采样，
+  // CSS 尺寸不变，键帽文字、鼠标轮廓和角色描边才会真正锐利。
+  const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+  const cssWidth = Math.max(1, canvas.clientWidth || window.innerWidth);
+  const cssHeight = Math.max(1, canvas.clientHeight || window.innerHeight);
+  canvas.width = Math.max(1, Math.round(cssWidth * dpr));
+  canvas.height = Math.max(1, Math.round(cssHeight * dpr));
+  renderScale = canvas.width / scene.width;
+  lastHandsAt = performance.now();
+}
+
+function stepHands(now: number): {
+  left: PawMotion | null; right: PawMotion | null; pressDepths: Map<any, number>;
+} {
+  const dt = Math.min(0.05, Math.max(0, (now - lastHandsAt) / 1000));
+  lastHandsAt = now;
+  // 待机/互动/入场演出期间不让键盘输入抢走手臂，动作收完后自然接回。
+  if (activeIdle || idleExit || entranceStartedAt !== null || !window.petKeyLinkEnabled?.()) {
+    resetHandsSoft(dt);
+    return { left: null, right: null, pressDepths: new Map() };
+  }
+  const resolved = resolveHands();
+  const activeLeft = state.mouseLeft ? null : (state.leftKey ?? resolved.leftKey);
+  const activeRight = state.mouseRight ? null : (state.rightKey ?? resolved.rightKey);
+  const pressDepths = new Map<any, number>();
+  for (const code of resolved.keys) {
+    const key = keyForCode(code, layout);
+    if (key) pressDepths.set(key, 0.72);
+  }
+  for (const [code, press] of [[state.leftKey, state.leftPress], [state.rightKey, state.rightPress]] as const) {
+    if (code) {
+      const key = keyForCode(code, layout);
+      if (key) pressDepths.set(key, Math.max(0, Math.min(1, press ?? 0)));
+    }
+  }
+  const mouseButtons = state.mouseButtons ?? emptyMouseButtonDepths;
+  // 宿主只下发按住的键码，没给压键深度时按 0.72 落指，和键盘高亮同步。
+  const leftPress = state.mouseLeft ? state.leftPress : (activeLeft ? (state.leftPress || 0.72) : 0);
+  const rightPress = state.mouseRight ? state.rightPress : (activeRight ? (state.rightPress || 0.72) : 0);
+  const left = stepHand(leftHand, activeLeft, leftPress, dt, !!state.mouseLeft, mouseButtons, state.mouse ?? mouseHome);
+  const right = stepHand(rightHand, activeRight, rightPress, dt, !!state.mouseRight, mouseButtons, state.mouse ?? mouseHome);
+  return { left, right, pressDepths };
+}
+
+function resetHandsSoft(dt?: number): void {
+  // 收手而不是瞬间消失：下一次输入会从当前位置继续。
+  const step = dt ?? Math.min(0.05, Math.max(0, (performance.now() - lastHandsAt) / 1000));
+  if (dt === undefined) lastHandsAt = performance.now();
+  stepHand(leftHand, null, 0, step);
+  stepHand(rightHand, null, 0, step);
+}
+
+function currentDeskIdleAt(now: number): DeskIdlePose | null {
+  if (activeIdle && activeIdle.kind !== 'fishing') {
+    return deskIdlePoseAt(activeIdle.kind as any, now - activeIdle.startedAt, state.character ?? '一二');
+  }
+  if (idleExit) {
+    const pose = deskIdleExitPoseAt(idleExit.from, now - idleExit.at);
+    if (!pose) idleExit = null;
+    return pose;
+  }
+  return null;
+}
+
+function fishingMotionAt(now: number): { elapsedMs: number; amount: number } | null {
+  if (activeIdle?.kind !== 'fishing') return null;
+  const elapsedMs = now - activeIdle.startedAt;
+  return { elapsedMs, amount: Math.min(1, elapsedMs / fishingEnterMs) };
+}
+
+function pickLongIdle(now: number): IdleKind {
+  // 深夜 23:00–05:00 满 2 分钟，或任意时段持续无操作满 8 分钟，直接趴睡。
+  if (isLateNight() || now - lastActivityAt >= deepSleepIdleMs) return 'sleep';
+  const next: 'fishing' | 'phone' = lastLongIdle
+    ? (lastLongIdle === 'fishing' ? 'phone' : 'fishing')
+    : (Math.random() < 0.5 ? 'fishing' : 'phone');
+  lastLongIdle = next;
+  return next;
+}
+
+function nextShortIdleAt(): number {
+  return Math.max(shortIdleNextAt, lastShortIdleEndedAt + shortIdleCooldownMs);
+}
+
+function startIdle(kind: IdleKind, now: number, manual = false): void {
+  activeIdle = manual ? { kind, startedAt: now, manual: true } : { kind, startedAt: now };
+  idleExit = null;
+  pendingSleep = false;
+  resetHandsSoft();
+}
+
+function beginIdleExit(now: number, queueSleep = false, keepManual = true): void {
+  if (!activeIdle) return;
+  const elapsedMs = now - activeIdle.startedAt;
+  const manual = keepManual && Boolean(activeIdle.manual);
+  if (isShortIdle(activeIdle.kind)) lastShortIdleEndedAt = now;
+  if (activeIdle.kind === 'fishing') {
+    // 摸鱼是独立工位演出，没有可复用的收尾姿态，直接切回坐姿。
+    activeIdle = null;
+    idleExit = null;
+    pendingSleep = queueSleep;
+    return;
+  }
+  const from = deskIdlePoseAt(activeIdle.kind as any, elapsedMs, state.character ?? '一二');
+  idleExit = from ? { kind: 'desk', at: now, from, ...(manual ? { manual: true } : {}) } : null;
+  activeIdle = null;
+  pendingSleep = queueSleep;
+}
+
+function isManualInteractionActive(): boolean {
+  return Boolean(activeIdle?.manual || (idleExit?.manual));
+}
+
+function wakeFromIdle(force = false): void {
+  const now = performance.now();
+  lastActivityAt = now;
+  shortIdleNextAt = now + randomShortIdleDelay();
+  if (!force && isManualInteractionActive()) return;
+  pendingSleep = false;
+  if (activeIdle) {
+    beginIdleExit(now, false, false);
+  }
+}
+
+function markActivity(force = false): void {
+  // 暂停键鼠响应时，真实输入仍然打断深睡；待机调度继续按实际空闲时间运行。
+  wakeFromIdle(force);
+}
+
+function updateIdle(now: number): void {
+  if (entranceStartedAt !== null) {
+    if (now - entranceStartedAt >= entranceMs) entranceStartedAt = null;
+    else return;
+  }
+  if (pendingSleep && !activeIdle && !idleExit) {
+    pendingSleep = false;
+    startIdle('sleep', now);
+  }
+  if (!activeIdle && !idleExit) {
+    if (now - lastActivityAt >= idleDelayMs) {
+      startIdle(pickLongIdle(now), now);
+      return;
+    }
+    if (now >= nextShortIdleAt()) {
+      if (Math.random() < shortIdleTriggerChance) {
+        startIdle(pickShortIdle(state.character ?? '一二'), now);
+      } else {
+        shortIdleNextAt = now + randomShortIdleDelay();
+      }
+      return;
+    }
+  }
+  if (!activeIdle) return;
+  const elapsed = now - activeIdle.startedAt;
+  if (isShortIdle(activeIdle.kind)) {
+    const action = shortIdleActions[activeIdle.kind];
+    if (elapsed >= action.durationMs) {
+      beginIdleExit(now);
+      return;
+    }
+  }
+  if (activeIdle.kind !== 'sleep' && now - lastActivityAt >= deepSleepIdleMs) {
+    beginIdleExit(now, true);
+    return;
+  }
+  // 长待机不是一张静止图：摸鱼/玩手机每 2 分钟换一次，直到用户回来。
+  if ((activeIdle.kind === 'fishing' || activeIdle.kind === 'phone')
+      && elapsed >= 120000) {
+    const next: 'fishing' | 'phone' = activeIdle.kind === 'fishing' ? 'phone' : 'fishing';
+    lastLongIdle = next;
+    startIdle(next, now);
+  }
+}
+
+function stepHand(
+  hand: HandAnim,
+  code: string | null | undefined,
+  press: number | undefined,
+  dt: number,
+  mouseMode = false,
+  mouseButtons: MouseButtonDepths = emptyMouseButtonDepths,
+  mouse: MousePosition = mouseHome,
+): PawMotion | null {
+  if (mouseMode) {
+    const aim = mouseGripPoint(mouse, devicesFacePet, mouseButtons);
+    const blend = Math.min(1, dt * 16);
+    hand.aim.x += (aim.x - hand.aim.x) * blend;
+    hand.aim.y += (aim.y - hand.aim.y) * blend;
+    hand.swing += (1 - hand.swing) * Math.min(1, dt * 14);
+    hand.pressDepth += (0.55 - hand.pressDepth) * blend;
+    hand.mouseGrip += (1 - hand.mouseGrip) * blend;
+    return {
+      aim: hand.aim, swing: hand.swing, pressDepth: hand.pressDepth, mouseGrip: hand.mouseGrip,
+    };
+  }
+  hand.mouseGrip += (0 - hand.mouseGrip) * Math.min(1, dt * 14);
+  const targetCode = code || null;
+  if (!targetCode) {
+    hand.swing += (0 - hand.swing) * Math.min(1, dt * 14);
+    hand.pressDepth += (0 - hand.pressDepth) * Math.min(1, dt * 14);
+    return hand.swing > 0.02
+      ? { aim: hand.aim, swing: hand.swing, pressDepth: hand.pressDepth, mouseGrip: hand.mouseGrip }
+      : null;
+  }
+  const key = keyForCode(targetCode, layout);
+  if (!key) return null;
+  const depth = Math.max(0, Math.min(1, press ?? 0));
+  const aim = keyPoint(key, depth, devicesFacePet, layout);
+  const blend = Math.min(1, dt * 18);
+  hand.aim.x += (aim.x - hand.aim.x) * blend;
+  hand.aim.y += (aim.y - hand.aim.y) * blend;
+  hand.swing += (1 - hand.swing) * Math.min(1, dt * 16);
+  hand.pressDepth += (depth - hand.pressDepth) * blend;
+  return { aim: hand.aim, swing: hand.swing, pressDepth: hand.pressDepth, mouseGrip: hand.mouseGrip };
+}
+
+function resolveHands() {
+  const keys = state.keys ?? [];
+  let leftKey: string | null = null;
+  let rightKey: string | null = null;
+  for (const code of keys) {
+    const key = keyForCode(code, layout);
+    if (!key) continue;
+    const hand = keyHand(key, devicesFacePet, false);
+    if (hand === 'left') leftKey = code;
+    else rightKey = code;
+  }
+  return { leftKey, rightKey, keys };
+}
+
+function headRubMotionAt(now: number): HeadRubMotion {
+  const fallback = state.rub ?? { x: 118, y: 74, amount: 0 };
+  const elapsed = now - rubStartedAt;
+  if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed >= HEAD_RUB_MS) {
+    return fallback;
+  }
+  const t = elapsed / 1000;
+  // 180ms 淡入、260ms 收势；中间左右各抚两轮，并带每秒约 4.7 次的轻抬落。
+  const fade = Math.min(1, elapsed / 180, (HEAD_RUB_MS - elapsed) / 260);
+  const stroke = Math.sin(t * Math.PI * 2 * 2.35) * 26;
+  const lift = (1 - Math.cos(t * Math.PI * 2 * 4.7)) * 2.2;
+  return {
+    x: 118 + stroke * 0.35,
+    y: 74 + Math.sin(t * Math.PI * 2 * 4.7) * 3,
+    amount: Math.max(0, Math.min(1, fade)),
+    stroke,
+    lift,
+    progress: elapsed / HEAD_RUB_MS,
+  };
+}
+
+function stageFxColors() {
+  return keyboardFxColors(state.character ?? '一二', skinLook.style);
+}
+
+function drawSideButtonFx(now: number): void {
+  const mouse = state.mouse ?? mouseHome;
+  const backAge = now - sideFxAt.back;
+  const forwardAge = now - sideFxAt.forward;
+  const backLive = sideButtons.back || backAge < SIDE_FX_MS;
+  const forwardLive = sideButtons.forward || forwardAge < SIDE_FX_MS;
+  if (!backLive && !forwardLive) return;
+  const colors = stageFxColors();
+  const chips: { label: string; live: boolean; pressed: boolean; age: number; color: string; glow: string }[] = [
+    { label: '◀', live: backLive, pressed: sideButtons.back, age: backAge, color: colors.accent.released, glow: colors.accent.pressed },
+    { label: '▶', live: forwardLive, pressed: sideButtons.forward, age: forwardAge, color: colors.secondary.released, glow: colors.secondary.pressed },
+  ];
+  const baseX = mouse.x + 4;
+  const baseY = mouse.y - 68;
+  ctx.save();
+  chips.forEach((chip, index) => {
+    const x = baseX + index * 30;
+    const fade = chip.pressed ? 1 : Math.max(0, 1 - chip.age / SIDE_FX_MS);
+    const alpha = Math.max(0.28, fade);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(30,20,24,0.82)';
+    ctx.beginPath();
+    ctx.roundRect(x, baseY - 8, 26, 16, 7);
+    ctx.fill();
+    if (chip.pressed || fade > 0.35) {
+      ctx.shadowColor = chip.glow;
+      ctx.shadowBlur = chip.pressed ? 8 : 4;
+    }
+    ctx.strokeStyle = chip.pressed ? chip.glow : chip.color;
+    ctx.lineWidth = chip.pressed ? 1.6 : 1.1;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = chip.pressed ? chip.glow : '#fff8f3';
+    ctx.font = '700 9px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(chip.label, x + 13, baseY + 0.5);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+function drawWheelFx(now: number): void {
+  drawSideButtonFx(now);
+  if (!wheelDir || now >= wheelShownUntil) return;
+  const colors = stageFxColors();
+  // 滚轮方向刻度配色跟随当前键盘皮肤：上滚用主色（按下态更亮），下滚用副色。
+  const stroke = wheelDir > 0 ? colors.primary.pressed : colors.secondary.released;
+  const glow = wheelDir > 0 ? colors.primary.released : colors.secondary.pressed;
+  const mouse = state.mouse ?? mouseHome;
+  const remain = (wheelShownUntil - now) / WHEEL_FX_MS;
+  const alpha = Math.max(0, Math.min(1, remain * 1.6));
+  const x = mouse.x + 26;
+  const y = mouse.y - 46;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(30,20,24,0.82)';
+  ctx.beginPath();
+  ctx.roundRect(x - 18, y - 10, 44, 21, 10);
+  ctx.fill();
+  ctx.shadowColor = glow;
+  ctx.shadowBlur = 6;
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#fff8f3';
+  ctx.font = '700 11px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`${wheelDir > 0 ? '↑' : '↓'} 滚轮`, x + 4, y + 1);
+  ctx.restore();
+}
+
+function render(now: number) {
+  // v1.34.0：窗口不可见时暂停绘制；可见时限制在 ~30 fps（stageFxCore.allocateFrame）。
+  if (hiddenPaused) {
+    frameStats.hiddenPauses += 1;
+    requestAnimationFrame(render);
+    return;
+  }
+  const frame = allocateFrame(now, frameStats.lastFrameAt, false, FRAME_MIN_MS);
+  if (!frame.draw) {
+    frameStats.skippedForFps += 1;
+    requestAnimationFrame(render);
+    return;
+  }
+  if (frameStats.lastFrameAt >= 0) frameStats.lastDrawnIntervalMs = frame.nextAt - frameStats.lastFrameAt;
+  frameStats.lastFrameAt = frame.nextAt;
+  frameStats.drawn += 1;
+  if (exitStartedAt === null) updateIdle(now);
+  lastHeadHit = null;
+  ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.clearRect(0, 0, scene.width, scene.height);
+  const rubMotion = headRubMotionAt(now);
+  const gazeOffset = gazeOffsetNow(now);
+  const { left, right, pressDepths } = stepHands(now);
+  const mouseButtons = state.mouseButtons ?? emptyMouseButtonDepths;
+  const character = state.character ?? '一二';
+  const workstation: Workstation = {
+    pressDepths,
+    mouse: state.mouse ?? mouseHome,
+    mouseButtons,
+    devicesFacePet,
+    keyboardLayout: layout,
+    keyboardBackground: skinImage
+      ? { image: skinImage, mode: skinLook.mode, focusX: skinLook.focusX, focusY: skinLook.focusY, zoom: skinLook.zoom }
+      : null,
+    keyboardStyle: skinLook.style,
+    mouseFinish,
+    mouseTone: mouseTone === 'auto' ? undefined : mouseTone,
+  };
+
+  ctx.save();
+  try {
+    if (exitStartedAt !== null) {
+      if (exitQuitRequested) return;
+      const elapsed = Math.min(Math.max(0, now - exitStartedAt), exitMs);
+      exitElapsedMs = elapsed;
+      drawExit(ctx, elapsed, character, workstation);
+      if (elapsed >= exitMs) finishExit();
+      return;
+    }
+    if (entranceStartedAt !== null && now - entranceStartedAt < entranceMs) {
+      drawEntrance(ctx, now - entranceStartedAt, character, workstation);
+      return;
+    }
+
+    const deskIdle = currentDeskIdleAt(now);
+    if (deskIdle?.kind === 'makeup') {
+      drawMakeupFrame(ctx, workstation, deskIdle.pose);
+      return;
+    }
+    if (deskIdle?.kind === 'cheekRub') {
+      drawCheekRubFrame(ctx, workstation, character, deskIdle.pose);
+      return;
+    }
+    if (deskIdle?.kind === 'stretch') {
+      const { artwork, chairMs } = deskIdle.pose;
+      const chair = stretchChairMotion(chairMs);
+      if (artwork) drawStretchFrame(ctx, workstation, character, artwork, chair);
+      else drawBearScene(ctx, left, right, workstation, character, 'center', rubMotion, null, chair, 1, null, false, gazeOffset);
+      return;
+    }
+    const fishing = fishingMotionAt(now);
+    if (fishing && fishing.amount >= fishingHandoff) {
+      drawSceneChair(ctx, character, fishingChairMotion(1));
+      drawFishingFrame(ctx, character, fishing.elapsedMs, smoothStep((fishing.amount - 0.82) / 0.18));
+      return;
+    }
+    lastHeadHit = drawBearScene(
+      ctx, left, right, workstation, character, state.facing ?? 'center',
+      rubMotion, null,
+      fishing ? fishingChairMotion(fishing.amount) : undefined,
+      1,
+      deskIdle as any,
+      false,
+      gazeOffset,
+    );
+  } catch (error) {
+    (window as any).petError = (error as Error)?.stack || String(error);
+    console.error(error);
+  } finally {
+    if (exitStartedAt === null) {
+      if (window.petKeyLinkEnabled?.()) {
+        // v1.34.0：把按住状态同步进投影（长按拖尾 / 松键余辉），再交给增强层绘制。
+        syncStageHeld(canvasProjections, state.keys ?? [], now);
+        if (canvasProjections.length) drawStageKeyProjections(ctx, canvasProjections, now);
+      } else {
+        clearStageKeyProjections(canvasProjections);
+      }
+      drawWheelFx(now);
+    } else if (canvasProjections.length) {
+      clearStageKeyProjections(canvasProjections);
+    }
+    ctx.restore();
+    requestAnimationFrame(render);
+  }
+}
+
+declare global {
+  interface Window {
+    petSetState?: (next: PetState) => void;
+    petGetState?: () => PetState;
+    petReady?: boolean;
+    petResetInput?: () => void;
+    petQuit?: () => void;
+    petKeyLinkEnabled?: () => boolean;
+    petApplyLook?: (look: LookSettings) => void;
+    petApplyStagePrefs?: (prefs: StagePrefs, persist?: boolean) => void;
+    petCloseStage?: () => void;
+    petInteract?: (kind: InteractKind | 'headRub') => boolean;
+    petSetClickThrough?: (enabled: boolean) => void;
+    petGetHands?: () => {
+      leftReach: number; rightReach: number; mouseReach: number;
+      leftSwing: number; rightSwing: number; at: number;
+    };
+    petGetFx?: () => {
+      exiting: boolean; exitElapsedMs: number; exitQuitRequested: boolean;
+      projectionCount: number; holdingCount: number; maxStack: number;
+      lastProjection: { key: string; beam: string; shadow: string; stack: number; holding: boolean } | null;
+      wheelColors: { up: string; down: string; back: string; forward: string };
+      sideButtons: { back: boolean; forward: boolean };
+      frames: { drawn: number; skippedForFps: number; hiddenPauses: number; targetFps: number; lastIntervalMs: number };
+      hiddenPaused: boolean;
+    };
+    petFxStats?: () => {
+      drawn: number; skippedForFps: number; hiddenPauses: number;
+      targetFps: number; minIntervalMs: number; lastIntervalMs: number; hiddenPaused: boolean;
+    };
+  }
+}
+
+window.petSetState = (next: PetState) => {
+  const previousCharacter = state.character;
+  const previousKeys = state.keys ?? [];
+  Object.assign(state, next);
+  state.keys = next.keys ?? state.keys ?? [];
+  state.mouseButtons = next.mouseButtons ?? state.mouseButtons ?? emptyMouseButtonDepths;
+  if (exitStartedAt === null) {
+    const heldBefore = new Set(previousKeys);
+    for (const code of state.keys) {
+      if (!heldBefore.has(code)) pushKeyProjection(code);
+    }
+  }
+  if (next.character && next.character !== previousCharacter) publishPanelState();
+};
+window.petGetState = () => state;
+window.petGetHands = () => ({
+  leftReach: pawTelemetry.leftReach,
+  rightReach: pawTelemetry.rightReach,
+  mouseReach: pawTelemetry.mouseReach,
+  leftSwing: pawTelemetry.leftSwing,
+  rightSwing: pawTelemetry.rightSwing,
+  at: pawTelemetry.at,
+});
+window.petGetFx = () => {
+  const summary = summarizeProjections(canvasProjections);
+  const colors = stageFxColors();
+  return {
+    exiting: exitStartedAt !== null,
+    exitElapsedMs,
+    exitQuitRequested,
+    projectionCount: summary.projectionCount,
+    holdingCount: summary.holdingCount,
+    maxStack: summary.maxStack,
+    lastProjection: summary.lastProjection,
+    wheelColors: {
+      up: colors.primary.pressed,
+      down: colors.secondary.released,
+      back: colors.accent.released,
+      forward: colors.secondary.pressed,
+    },
+    sideButtons: { back: sideButtons.back, forward: sideButtons.forward },
+    frames: {
+      drawn: frameStats.drawn,
+      skippedForFps: frameStats.skippedForFps,
+      hiddenPauses: frameStats.hiddenPauses,
+      targetFps: FRAME_TARGET_FPS,
+      lastIntervalMs: frameStats.lastDrawnIntervalMs,
+    },
+    hiddenPaused,
+  };
+};
+window.petFxStats = () => ({
+  drawn: frameStats.drawn,
+  skippedForFps: frameStats.skippedForFps,
+  hiddenPauses: frameStats.hiddenPauses,
+  targetFps: FRAME_TARGET_FPS,
+  minIntervalMs: FRAME_MIN_MS,
+  lastIntervalMs: frameStats.lastDrawnIntervalMs,
+  hiddenPaused,
+});
+window.petReady = true;
+(window as any).petKeyPoint = (code: string, press = 0) => {
+  const k = keyForCode(code, layout);
+  return k ? keyPoint(k, press, devicesFacePet, layout) : null;
+};
+
+type TauriPetInput =
+  | { kind: 'backgroundKey'; code: string; down: boolean }
+  | { kind: 'mouse'; dx: number; dy: number }
+  | { kind: 'mouseButton'; button: 'left' | 'right' | 'middle' | 'back' | 'forward'; down: boolean }
+  | { kind: 'wheel'; delta: number }
+  | { kind: 'activity' }
+  | { kind: 'reset' };
+
+function installSideButtonFallback() {
+  // 舞台窗口内的鼠标侧键（X1/X2 = button 3/4）：不依赖宿主转发也能点亮侧键指示。
+  const map: Record<number, 'back' | 'forward'> = { 3: 'back', 4: 'forward' };
+  window.addEventListener('mousedown', (event) => {
+    const which = map[event.button];
+    if (!which || exitStartedAt !== null || !window.petKeyLinkEnabled?.()) return;
+    markActivity();
+    sideButtons[which] = true;
+    sideFxAt[which] = performance.now();
+  }, true);
+  window.addEventListener('mouseup', (event) => {
+    const which = map[event.button];
+    if (!which) return;
+    sideButtons[which] = false;
+  }, true);
+}
+
+function installWheelFallback() {
+  // 舞台窗口内的滚轮：不依赖原生进程重建也能立即给出刻度与中键反馈。
+  window.addEventListener('wheel', (event) => {
+    if (exitStartedAt !== null) return;
+    if (!window.petKeyLinkEnabled?.()) return;
+    markActivity();
+    wheelDir = event.deltaY < 0 ? 1 : -1;
+    wheelShownUntil = performance.now() + WHEEL_FX_MS;
+    state.mouseButtons = { left: 0, right: 0, middle: 1 };
+    state.mouseLeft = true;
+    state.mouseRight = true;
+    window.setTimeout(() => {
+      state.mouseButtons = { left: 0, right: 0, middle: 0 };
+      state.mouseLeft = false;
+      state.mouseRight = false;
+    }, 110);
+  }, { passive: true });
+}
+
+function installTauriInput() {
+  const tauri = (window as any).__TAURI__;
+  if (!tauri?.event?.listen) return;
+  const held = new Set<string>();
+  const buttons = { left: false, right: false, middle: false };
+  const reset = () => {
+    held.clear();
+    buttons.left = buttons.right = buttons.middle = false;
+    state.keys = [];
+    state.leftKey = null;
+    state.rightKey = null;
+    state.leftPress = 0;
+    state.rightPress = 0;
+    state.mouse = { ...mouseHome };
+    state.mouseButtons = emptyMouseButtonDepths;
+    state.mouseLeft = false;
+    state.mouseRight = false;
+    sideButtons.back = false;
+    sideButtons.forward = false;
+    sideFxAt.back = -Infinity;
+    sideFxAt.forward = -Infinity;
+  };
+  window.petResetInput = reset;
+  tauri.event.listen('pet-input', ({ payload }: { payload: TauriPetInput }) => {
+    if (exitStartedAt !== null) return;
+    if (payload.kind === 'reset') {
+      reset();
+      return;
+    }
+    if (payload.kind === 'activity') {
+      markActivity();
+      return;
+    }
+    if (payload.kind === 'mouse') {
+      markActivity();
+      // 键鼠响应关闭 / 游戏模式时只保留外观：不跟鼠标，也不抬手。
+      if (!window.petKeyLinkEnabled?.()) {
+        state.mouse = { ...mouseHome };
+        return;
+      }
+      const home = mouseHome;
+      state.mouse = {
+        x: Math.max(home.x - 10, Math.min(home.x + 10, (state.mouse ?? home).x + payload.dx * 0.18)),
+        y: Math.max(home.y - 12, Math.min(home.y + 12, (state.mouse ?? home).y + payload.dy * 0.18)),
+      };
+      return;
+    }
+    if (payload.kind === 'wheel') {
+      markActivity();
+      if (!window.petKeyLinkEnabled?.()) return;
+      wheelDir = payload.delta >= 0 ? 1 : -1;
+      wheelShownUntil = performance.now() + WHEEL_FX_MS;
+      // 滚轮刻度让中键短促下压，松手后恢复真实按键状态。
+      state.mouseButtons = { left: buttons.left ? 1 : 0, right: buttons.right ? 1 : 0, middle: 1 };
+      state.mouseLeft = true;
+      state.mouseRight = true;
+      window.setTimeout(() => {
+        if (!buttons.middle) {
+          state.mouseButtons = {
+            left: buttons.left ? 1 : 0,
+            right: buttons.right ? 1 : 0,
+            middle: 0,
+          };
+          state.mouseLeft = buttons.left;
+          state.mouseRight = buttons.right;
+        }
+      }, 110);
+      return;
+    }
+    if (payload.kind === 'mouseButton') {
+      markActivity();
+      if (payload.button === 'back' || payload.button === 'forward') {
+        // v1.34.0：侧键（后退/前进）单独一路，不占左右键与中键的按下深度。
+        if (!window.petKeyLinkEnabled?.()) {
+          sideButtons.back = false;
+          sideButtons.forward = false;
+          return;
+        }
+        sideButtons[payload.button] = payload.down;
+        if (payload.down) sideFxAt[payload.button] = performance.now();
+        return;
+      }
+      if (!window.petKeyLinkEnabled?.()) {
+        buttons.left = buttons.right = buttons.middle = false;
+        state.mouseButtons = emptyMouseButtonDepths;
+        state.mouseLeft = false;
+        state.mouseRight = false;
+        return;
+      }
+      buttons[payload.button] = payload.down;
+      state.mouseButtons = {
+        left: buttons.left ? 1 : 0,
+        right: buttons.right ? 1 : 0,
+        middle: buttons.middle ? 1 : 0,
+      };
+      state.mouseLeft = buttons.left || buttons.middle;
+      state.mouseRight = buttons.right || buttons.middle;
+      return;
+    }
+    if (payload.kind !== 'backgroundKey') return;
+    markActivity();
+    if (payload.down) {
+      held.add(payload.code);
+      const ctrl = held.has('ControlLeft') || held.has('ControlRight');
+      const alt = held.has('AltLeft') || held.has('AltRight');
+      if (ctrl && alt) {
+        const shift = held.has('ShiftLeft') || held.has('ShiftRight');
+        if (shift && payload.code === 'KeyT') {
+          // 窗口穿透开启后鼠标完全落到桌面，必须留一个全局恢复键。
+          if (stagePrefs.clickThrough) applyStagePrefs({ ...stagePrefs, clickThrough: false }, true);
+          held.delete(payload.code);
+          return;
+        }
+        if (payload.code === 'KeyB') {
+          state.character = state.character === '一二' ? '布布' : '一二';
+          publishPanelState();
+          held.delete(payload.code);
+          return;
+        }
+        if (payload.code === 'KeyQ') {
+          window.petQuit?.();
+          return;
+        }
+      }
+      if (!window.petKeyLinkEnabled?.()) {
+        held.delete(payload.code);
+        state.keys = Array.from(held);
+        return;
+      }
+      pushKeyProjection(payload.code);
+    } else {
+      held.delete(payload.code);
+      if (!window.petKeyLinkEnabled?.()) {
+        state.keys = Array.from(held);
+        return;
+      }
+    }
+    state.keys = Array.from(held);
+  });
+}
+
+function emitPanelEvent(name: string, payload?: unknown): void {
+  const tauri = (window as any).__TAURI__;
+  const emit = tauri?.event?.emit;
+  if (typeof emit !== 'function') return;
+  try {
+    void Promise.resolve(emit(name, payload)).catch?.(() => {});
+  } catch { /* panel 未就绪时忽略 */ }
+}
+
+function publishPanelState(): void {
+  emitPanelEvent('bubu-state', { character: state.character ?? '一二' });
+}
+
+function hitHeadZone(clientX: number, clientY: number): 'head' | 'cheek' | null {
+  const hit = lastHeadHit;
+  if (!hit) return null;
+  try {
+    const px = clientX * (canvas.width / Math.max(1, canvas.clientWidth));
+    const py = clientY * (canvas.height / Math.max(1, canvas.clientHeight));
+    const point = hit.transform.inverse().transformPoint(new DOMPoint(px, py));
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const cheek = Boolean(hit.cheek && ctx.isPointInPath(hit.cheek, point.x, point.y));
+    const head = ctx.isPointInPath(hit.path, point.x, point.y);
+    ctx.restore();
+    if (cheek) return 'cheek';
+    return head ? 'head' : null;
+  } catch {
+    return null;
+  }
+}
+
+function stageDragBegin(): void {
+  const invoke = (window as any).__TAURI__?.core?.invoke;
+  if (typeof invoke === 'function') {
+    try {
+      void invoke('stage_drag_begin').catch?.(() => {});
+    } catch { /* 非 Tauri 环境忽略 */ }
+  }
+}
+
+function stageDragMove(): void {
+  const invoke = (window as any).__TAURI__?.core?.invoke;
+  if (typeof invoke === 'function') {
+    try {
+      void invoke('stage_drag_move').catch?.(() => {});
+    } catch { /* 非 Tauri 环境忽略 */ }
+  }
+}
+
+function stageDragEnd(): void {
+  const invoke = (window as any).__TAURI__?.core?.invoke;
+  if (typeof invoke === 'function') {
+    try {
+      void invoke('stage_drag_end').catch?.(() => {});
+    } catch { /* 非 Tauri 环境忽略 */ }
+  }
+}
+
+function installPanelBridge(): void {
+  const tauri = (window as any).__TAURI__;
+  if (typeof tauri?.event?.listen !== 'function') return;
+
+  tauri.event.listen('bubu-prefs', ({ payload }: { payload: Partial<StagePrefs> }) => {
+    if (!payload) return;
+    lastStageWriteAt = Date.now();
+    applyStagePrefs({ ...stagePrefs, ...payload }, false);
+  });
+  tauri.event.listen('bubu-look', () => applyLook(readLook()));
+  tauri.event.listen('bubu-skin', ({ payload }: { payload?: { url?: string | null } }) => {
+    const nextLook = readLook();
+    void applyKeyboardSkin(payload?.url ?? null, nextLook.keyboard).then(() => applyLook(nextLook));
+  });
+  tauri.event.listen('bubu-command', ({ payload }: { payload?: { type?: string; character?: Character; kind?: string } }) => {
+    if (!payload?.type) return;
+    if (payload.type === 'role' && payload.character) {
+      window.petSetState?.({ character: payload.character });
+      publishPanelState();
+      return;
+    }
+    if (payload.type === 'interact' && payload.kind) {
+      const ok = window.petInteract?.(payload.kind as InteractKind | 'headRub') ?? false;
+      emitPanelEvent('bubu-interact-result', { ok, kind: payload.kind });
+      return;
+    }
+    if (payload.type === 'quit') {
+      window.petQuit?.();
+      return;
+    }
+    if (payload.type === 'close-stage') {
+      window.petCloseStage?.();
+      return;
+    }
+    if (payload.type === 'request-state') {
+      publishPanelState();
+      return;
+    }
+    if (payload.type === 'reset-input') window.petResetInput?.();
+  });
+  tauri.event.listen('bubu-state-request', publishPanelState);
+
+  let lastMenuAt = 0;
+  const openMenuAt = (x: number, y: number) => {
+    if (exitStartedAt !== null) return;
+    const now = Date.now();
+    if (now - lastMenuAt < 240) return;
+    lastMenuAt = now;
+    window.petResetInput?.();
+    emitPanelEvent('bubu-panel-open', {
+      mode: 'menu',
+      x: window.screenX + x,
+      y: window.screenY + y,
+    });
+  };
+  window.addEventListener('contextmenu', event => {
+    event.preventDefault();
+    openMenuAt(event.clientX, event.clientY);
+  });
+
+  // 舞台不能整窗设置系统拖拽区，否则 WebView 收不到真实鼠标事件：
+  // 右键菜单、揉头、捏脸和拖动全部失效。这里只对空白/身体/键盘区域做原生拖动，
+  // 头部和脸颊优先判定成互动。
+  let gesture: {
+    pointerId: number;
+    startX: number;
+    startY: number;
+    zone: 'head' | 'cheek' | null;
+    moved: boolean;
+  } | null = null;
+  window.addEventListener('pointerdown', event => {
+    if (exitStartedAt !== null) return;
+    if (event.button === 2) {
+      event.preventDefault();
+      openMenuAt(event.clientX, event.clientY);
+      return;
+    }
+    if (event.button !== 0 || !canvas.contains(event.target as Node)) return;
+    gesture = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      zone: hitHeadZone(event.clientX, event.clientY),
+      moved: false,
+    };
+    try {
+      canvas.setPointerCapture(event.pointerId);
+    } catch { /* 指针捕获失败时仍可在窗口内移动 */ }
+    if (!gesture.zone) stageDragBegin();
+  }, true);
+  let lastDragMove = 0;
+  window.addEventListener('pointermove', event => {
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    if (!gesture.moved) {
+      if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) < 5) return;
+      gesture.moved = true;
+      if (gesture.zone === 'head') {
+        window.petInteract?.('headRub');
+        return;
+      }
+      if (gesture.zone === 'cheek') {
+        window.petInteract?.('cheekRub');
+        return;
+      }
+    }
+    if (gesture.zone) return;
+    const now = performance.now();
+    if (now - lastDragMove < 16) return;
+    lastDragMove = now;
+    stageDragMove();
+  }, true);
+  const endGesture = (event: PointerEvent) => {
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    try {
+      canvas.releasePointerCapture(event.pointerId);
+    } catch { /* ignore */ }
+    if (!gesture.zone) stageDragEnd();
+    gesture = null;
+  };
+  window.addEventListener('pointerup', endGesture, true);
+  window.addEventListener('pointercancel', endGesture, true);
+  publishPanelState();
+}
+
+installTauriInput();
+installWheelFallback();
+installSideButtonFallback();
+installPanelBridge();
+window.petApplyLook = applyLook;
+window.petApplyStagePrefs = applyStagePrefs;
+window.petCloseStage = () => {
+  const invoke = (window as any).__TAURI__?.core?.invoke;
+  if (typeof invoke === 'function') void invoke('close_stage').catch?.(() => {});
+};
+window.petQuit = () => {
+  // 先播放 697/698.gif 还原的「蹬桌下班」退场动画，动画播完再由 finishExit() 真正退出。
+  beginExit();
+};
+window.petInteract = (kind: InteractKind | 'headRub') => {
+  if (stagePrefs.gameMode) return false;
+  if (kind === 'headRub') {
+    rubStartedAt = performance.now();
+    return true;
+  }
+  if (kind === 'makeup' && (state.character ?? '一二') !== '一二') return false;
+  if (kind === 'nosePick' && (state.character ?? '一二') !== '布布') return false;
+  if (activeIdle || idleExit) return false;
+  startIdle(kind as IdleKind, performance.now(), true);
+  return true;
+};
+window.petSetClickThrough = (enabled: boolean) => {
+  applyStagePrefs({ ...stagePrefs, clickThrough: enabled }, true);
+};
+window.petKeyLinkEnabled = () => stageEnabled && stagePrefs.response && !stagePrefs.gameMode;
+bootstrapKeyboardSkin(applyKeyboardSkin, builtinSkins);
+resizeStageCanvas();
+window.addEventListener('resize', resizeStageCanvas);
+window.addEventListener('pointerdown', () => markActivity(), true);
+window.addEventListener('keydown', () => markActivity(), true);
+// v1.34.0：舞台窗口隐藏（最小化/被遮挡到不可见）时暂停 rAF 绘制，恢复可见后首帧立即放行。
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    hiddenPaused = document.hidden;
+    if (!hiddenPaused) {
+      frameStats.lastFrameAt = -1;
+      lastHandsAt = performance.now();
+      lastGazeAt = performance.now();
+    }
+  });
+}
+requestAnimationFrame(render);
+
+async function syncStagePrefs(): Promise<void> {
+  const next = await loadStagePrefs();
+  if (next.enabled !== stageEnabled) {
+    applyStagePrefs({ ...stagePrefs, enabled: next.enabled }, false);
+    if (!next.enabled) window.petCloseStage?.();
+    return;
+  }
+  // 舞台自己的改动会先写命令文件、再由宿主 0.9 秒轮询落盘。
+  // 刚写过命令时不要立刻读回旧配置，否则会把用户刚点的开关顶回去。
+  if (Date.now() - lastStageWriteAt < 2200) return;
+  if (
+    next.layout !== stagePrefs.layout ||
+    next.reverse !== stagePrefs.reverse ||
+    next.response !== stagePrefs.response ||
+    next.gameMode !== stagePrefs.gameMode
+  ) {
+    applyStagePrefs(
+      {
+        ...stagePrefs,
+        layout: next.layout,
+        reverse: next.reverse,
+        response: next.response,
+        gameMode: next.gameMode,
+      },
+      false,
+    );
+  }
+  // 宿主全局热键会写 stage_ui.json 解除穿透；这里回读并落到真实窗口。
+  if (next.clickThrough !== stagePrefs.clickThrough) {
+    stagePrefs.clickThrough = next.clickThrough;
+    const invoke = (window as any).__TAURI__?.core?.invoke;
+    if (typeof invoke === 'function') {
+      void invoke('set_stage_ui', {
+        clickThrough: next.clickThrough,
+        scale: stagePrefs.scale,
+      }).catch(() => {});
+    }
+  }
+}
+void syncStagePrefs();
+setInterval(() => void syncStagePrefs(), 2000);
+
+// v1.25.5：宿主退出请求轮询。托盘/设置/全局快捷键退出时宿主只写 exitRequest，
+// 由舞台自己播「蹬桌下班」再 quit，四条退出路径表现一致。
+async function syncExitRequest(): Promise<void> {
+  if (exitStartedAt !== null) return;
+  const invoke = (window as any).__TAURI__?.core?.invoke;
+  if (typeof invoke !== 'function') return;
+  try {
+    const ui = await invoke('stage_ui');
+    const request = Number((ui as { exitRequest?: number } | null)?.exitRequest ?? 0);
+    if (Number.isFinite(request) && request > handledExitRequest) {
+      handledExitRequest = request;
+      beginExit();
+    }
+  } catch {
+    // 退出/重载期间拒绝调用属正常，忽略。
+  }
+}
+void syncExitRequest();
+setInterval(() => void syncExitRequest(), 400);
+
+void sampleGaze();
+setInterval(() => void sampleGaze(), 90);

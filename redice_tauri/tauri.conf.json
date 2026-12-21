@@ -1,0 +1,80 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "RedIceStage",
+  "version": "1.0.0",
+  "identifier": "local.bubu.redice.stage",
+  "build": {
+    "frontendDist": "../redice_web/dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "RedIceStage",
+        "width": 600,
+        "height": 500,
+        "resizable": false,
+        "transparent": true,
+        "decorations": false,
+        "shadow": false,
+        "alwaysOnTop": false,
+        "skipTaskbar": true,
+        "visible": true,
+        "focus": false,
+        "acceptFirstMouse": true
+      },
+      {
+        "label": "menu",
+        "title": "布布一二 · 菜单",
+        "url": "menu.html",
+        "width": 318,
+        "height": 420,
+        "resizable": false,
+        "transparent": true,
+        "decorations": false,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false,
+        "acceptFirstMouse": true
+      },
+      {
+        "label": "settings",
+        "title": "布布一二 · 舞台设置",
+        "url": "settings.html",
+        "width": 560,
+        "height": 700,
+        "resizable": false,
+        "transparent": true,
+        "decorations": false,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false,
+        "acceptFirstMouse": true
+      }
+    ],
+    "security": {
+      "capabilities": [
+        {
+          "identifier": "stage",
+          "windows": ["main", "menu", "settings"],
+          "permissions": [
+            "core:default",
+            "core:event:allow-listen",
+            "core:event:allow-emit",
+            "core:window:allow-start-dragging"
+          ]
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "active": false,
+    "targets": "all",
+    "icon": ["icons/icon.ico"]
+  }
+}
