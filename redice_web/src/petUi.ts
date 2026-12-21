@@ -270,6 +270,7 @@ export function setupPetUi({
               </label>
             </div>
             <p class="pet-hint">平铺保留完整双主角；铺满用裁剪定位取景。缩放对两种模式都生效。</p>
+            <p class="pet-hint">推荐搭配：暗夜金属 + 碳纤维 + 香槟金 · 霓虹侧透 + 霓虹光效 + 电光青 · 樱花果冻 + 珠光贝母 + 樱花粉 · 黑金限定 + 金属拉丝 + 暖金。按键投影、长按拖尾和滚轮刻度的配色都会跟着这里的键盘样式走。</p>
           </section>
         </div>
         <div class="pet-tab-panel hidden" data-tab-panel="mouse">
@@ -281,7 +282,7 @@ export function setupPetUi({
               <div class="pet-sub-label">鼠标配色</div>
               <div class="pet-chip-row" data-row="mtone"></div>
             </div>
-            <p class="pet-hint">「跟随角色」会按一二 / 布布自动切换粉、青两色；握鼠爪和按键高光会同步。</p>
+            <p class="pet-hint">「跟随角色」会按一二 / 布布自动切换粉、青两色；握鼠爪和按键高光会同步。滚轮上下滚动与侧键（◀ 后退 / ▶ 前进）的刻度反馈会自动跟随当前键盘配色。</p>
           </section>
           <section>
             <h4>养眼提示 <span>小窗与大屏都保留轮廓</span></h4>

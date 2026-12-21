@@ -103,7 +103,7 @@ export function stepGaze(
   dt: number,
   active: boolean,
 ): GazeState {
-  const step = clamp(dt, 0, 0.1);
+  const step = Number.isFinite(dt) ? clamp(dt, 0, 0.1) : 0;
   let tx = 0;
   let ty = 0;
   if (sampled && active && target) {
