@@ -40,7 +40,7 @@ use windows::{
             WindowsAndMessaging::{
                 CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetMessageW,
                 GetSystemMetrics, KillTimer, PostMessageW, PostThreadMessageW, RegisterClassW,
-                SetTimer, UnregisterClassW, DEVICE_NOTIFY_WINDOW_HANDLE,
+                SetTimer, DEVICE_NOTIFY_WINDOW_HANDLE,
                 EVENT_SYSTEM_DESKTOPSWITCH, GIDC_REMOVAL, HWND_MESSAGE, MSG,
                 PBT_APMRESUMEAUTOMATIC, PBT_APMRESUMESUSPEND, PBT_APMSUSPEND, RIM_INPUTSINK,
                 RI_KEY_BREAK, RI_KEY_E0, RI_KEY_E1,
@@ -368,7 +368,7 @@ impl PetInput {
                         return;
                     }
                 };
-                let watchers = SessionWatchers::install(window);
+                let mut watchers = SessionWatchers::install(window);
                 let devices = |target, flags| {
                     [HID_USAGE_GENERIC_KEYBOARD, HID_USAGE_GENERIC_MOUSE].map(|usage| {
                         RAWINPUTDEVICE {
