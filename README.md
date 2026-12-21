@@ -4,7 +4,7 @@
 
 **简体中文** · [English](README_EN.md)
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo哥♥一二姐桌面宠物 v1.35.0" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo哥♥一二姐桌面宠物 v1.36.0" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
@@ -15,7 +15,7 @@
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-当前版本 **v1.35.0** · 2026-12-21
+当前版本 **v1.36.0** · 2026-12-21
 
 ### [⬇ 立即下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -171,16 +171,17 @@
 
 打开网易云音乐、QQ 音乐、酷狗、Spotify（也识别 Apple Music / iTunes）放歌，经典桌宠和键鼠舞台里的一二或布布都会戴上一副耳机（经典窗口为 AirPods Max 风格，舞台支持 BearPods Max / BearPods / 四种北海巨熊），然后跟着节拍轻轻摇晃、起伏、闭眼享受，头顶还会冒出小音符。
 
-- 只读监听系统音频会话（舞台经本机 `127.0.0.1:47321` 的听歌桥读取 Windows 媒体状态，不对外网开放），不控制播放、不碰音量；Wallpaper Engine、浏览器等不算在放歌。
-- 暂停或关掉播放器后，它会摘下耳机回到待机；摸头、捏脸、揉脸、钓鱼、打瞌睡这类互动会先摘耳机再做。
-- 配饰和律动可在「设置 → 外观与互动 → 耳机配饰与听歌律动」分别开关或换色；键鼠舞台的设置页同样可以选耳机型号、配色，或手动点「🎧 听歌律动」开关。
+- 只读监听系统音频会话（舞台经本机 `127.0.0.1:47321` 的听歌桥读取 Windows 媒体状态，仅认受支持的播放器白名单，约 0.35 秒低延迟刷新，不对外网开放），不控制播放、不碰音量；Wallpaper Engine、浏览器与视频不算在放歌。
+- 舞台里要先在「设置 → 耳机配饰与听歌律动」给当前角色选好耳机型号并保持开启（按一二 / 布布分别记忆）；只有真正戴着耳机时才会自动听歌律动。暂停或关掉播放器会停止摇摆，把配饰关掉才会摘下耳机。只戴耳机不听歌时配饰也会常驻。
+- 舞台演出耳机状态机：戴上是逐侧过渡动画（EarPods 约 3.4 秒、头戴约 1.85 秒），换型号先摘后戴；捏脸揉脸、伸懒腰、补妆、钓鱼、打瞌睡和退出桌宠前会先摘耳机，叠叠乐时耳机会被同伴拍飞，演完自动戴回。锁屏、切桌面、睡眠唤醒后输入状态自动复位，不会卡键。
+- 配饰和律动可在「设置 → 外观与互动 → 耳机配饰与听歌律动」分别开关或换色；舞台设置页按角色选耳机型号、配色，或手动点「🎧 听歌律动」开关（当前角色设为关闭时会自动改用 BearPods Max）。
 
 ## 🧸 叠叠乐彩蛋（键鼠舞台）
 
-叠叠乐已从经典窗口整体迁到键鼠舞台，以矢量逐帧演出呈现：双只同框时，一二和布布轮流演一场约 4.4 秒的叠罗汉——一只先蹲身起跳、缩身落到另一只头顶，压两下再弹回原位；戴着头戴耳机时会被拍飞、演完自己戴回；单只时改为原地起跳欢呼。
+叠叠乐已从经典窗口整体迁到键鼠舞台，以矢量逐帧演出呈现：双只同框时，一二和布布轮流演一场约 4.4 秒的叠罗汉——一只先蹲身起跳、缩身落到另一只头顶，压两下再弹回原位；戴着耳机时会被拍飞并播落地动画，演完自动戴回；单只时改为原地起跳欢呼。
 
 - 舞台右键 / 互动菜单「🧸 叠叠乐」可随时点播，待机短动作池也会低频自然触发；经典窗口不再有叠叠乐入口和开关，旧配置项 `enable_head_stack` 已移除。
-- 舞台「设置 → 耳机配饰与听歌律动」可选择配饰型号与颜色（关闭时听歌会自动戴默认 AirPods Max）。
+- 舞台「设置 → 耳机配饰与听歌律动」可选择配饰型号与颜色（关闭时不会自动佩戴，手动开启「🎧 听歌律动」才会临时设为 BearPods Max）。
 
 ## 🎹 键鼠也能换装
 
@@ -259,7 +260,7 @@
 </td>
 <td valign="top">
 <h3>🌙 退场与性能</h3>
-退出桌宠时先播完「蹬桌下班」再真正退出（托盘、设置、快捷键、右键菜单四条路径一致）。舞台窗口不可见时自动暂停绘制，可见时限制在约 30 fps，日常挂机更省电。
+退出桌宠时先播完「蹬桌下班」再真正退出（托盘、设置、快捷键、右键菜单四条路径一致）。舞台窗口不可见时自动暂停绘制；可见时按状态分档渲染：按键、互动、戴摘耳机、叠叠乐等为 60 fps，平时待机自动降速，听歌 30 fps（省电 15 fps）、睡眠 15 fps（省电 8 fps）。设置页可打开「省电模式」把上限降到 30 fps，日常挂机更省电。
 </td>
 </tr>
 </table>
@@ -303,7 +304,7 @@
 | 项目 | 说明 |
 |---|---|
 | 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| 当前版本 | v1.35.0 |
+| 当前版本 | v1.36.0 |
 | 系统 | Windows 10 / 11（64 位） |
 | 安装 | 无需安装，双击运行 |
 | 数据位置 | `%APPDATA%\BubuYier`，素材与配置都可直接编辑 |
@@ -344,7 +345,7 @@
 v1.23.1 已修复关于页空白和模态卡死问题；如果仍遇到，结束残留进程后重新打开即可。
 
 **皮肤切换后没变化？**  
-v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.35.0 即可。
+v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.36.0 即可。
 
 **素材想换成自己的图？**  
 右键菜单 → 素材库 → 打开素材库文件夹；按 `表情包库/静态`、`表情包库/动态`、`插画库` 分类放入 PNG/GIF，再点「刷新素材库」。
@@ -359,6 +360,15 @@ v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三�
 - AI 聊天需要你自己填写 API Key；Key 只保存在本机配置中。
 - 公开仓库与发行包不包含创作者本机路径、用户名、机器 ID、Token 或个人配置。
 - 素材库完全本地读取；删除 `%APPDATA%\BubuYier` 即清除全部本地数据。
+
+<p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
+
+---
+
+## 🙏 上游开源致谢与许可
+
+- 键鼠舞台的矢量角色、键盘、鼠标、配饰、叠叠乐与渲染节奏部分改编自 **RedIce007/YIERBUBU**（<https://github.com/RedIce007/YIERBUBU>），遵循 **MIT License**（Copyright (c) 2026 RedIce007）。本项目对移植文件做了适配本 fork 的签名与状态桥修改，完整许可与第三方声明见 `THIRD_PARTY_LICENSES.md`。
+- 本项目整体按 **GNU GPL v3.0** 分发，详见 `LICENSE`。
 
 <p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
 

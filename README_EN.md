@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · **English**
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo & Yier Desktop Pet v1.35.0" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1310" alt="NoNo & Yier Desktop Pet v1.36.0" width="100%">
 
 <h1>NoNo ♥ Yier Desktop Pet</h1>
 
@@ -15,7 +15,7 @@ Yier and Bubu will nuzzle your mouse, type along with your keyboard, and quietly
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-Current version **v1.35.0** · Dec 21, 2026
+Current version **v1.36.0** · Dec 21, 2026
 
 ### [⬇ Download YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -171,16 +171,17 @@ Tray resident, automatic hotkey conflict fallback, and graceful error recovery. 
 
 Play music in NetEase Cloud Music, QQ Music, KuGou, Spotify (Apple Music / iTunes are recognized too) and Yier or Bubu puts on headphones in both the classic desktop pet and the Keyboard Stage (AirPods Max style in the classic window; BearPods Max / BearPods / four Beihai Bears on the stage), then sways, bobs, closes its eyes to the beat and lets little music notes float above its head.
 
-- Read-only monitoring of Windows audio sessions (the stage reads Windows media state through a local-only `127.0.0.1:47321` music bridge; it is never exposed externally) — it never controls playback or touches the volume. Wallpaper Engine and browsers do not count as music.
-- Pause or close the player and the headphones come off; pats, cheek digs, fishing and naps take the headphones off first.
-- Accessory and groove can be toggled or recolored separately under Settings → Appearance & Interaction → Headphones & Music Groove; the Keyboard Stage settings page also lets you pick the headphone model and color, or toggle "🎧 Listen & Groove" manually.
+- Read-only monitoring of Windows audio sessions (the stage reads Windows media state through a local-only `127.0.0.1:47321` music bridge with a supported-player allowlist and ~0.35 s latency; it is never exposed externally) — it never controls playback or touches the volume. Wallpaper Engine, browsers and videos do not count as music.
+- On the stage, first pick a headphone model for the current character and keep it enabled under Settings → Headphones & Music Groove (remembered separately for Yier and Bubu); auto-groove only runs while headphones are actually worn. Pausing or closing the player stops the swaying; headphones are taken off only when the accessory is disabled. A selected accessory stays on even without music.
+- The stage headphone state machine animates putting on and taking off (EarPods ~3.4 s, over-ear ~1.85 s) and takes off before switching models; cheek rubs, stretching, makeup, fishing, naps and quitting take headphones off first. During Head-Stack a companion swats them off and they are put back on afterwards. Input state resets after lock, desktop switch and sleep/resume so keys never stick.
+- Accessory and groove can be toggled or recolored separately under Settings → Appearance & Interaction → Headphones & Music Groove; the stage settings page lets you choose a model and color per character, or toggle "🎧 Listen & Groove" manually (setting the current character to Off switches it to BearPods Max automatically).
 
 ## 🧸 Head-Stack Easter Egg (Keyboard Stage)
 
-Head-stack has moved out of the classic window and into the Keyboard Stage as a vector frame-by-frame show: with both pets on stage, Yier and Bubu take turns performing a roughly 4.4-second stack — one crouches, leaps, shrinks onto the other's head, presses twice and kicks back to its slot; over-ear headphones get knocked off and put back on afterwards; with a single pet it becomes an on-the-spot jump cheer.
+Head-stack has moved out of the classic window and into the Keyboard Stage as a vector frame-by-frame show: with both pets on stage, Yier and Bubu take turns performing a roughly 4.4-second stack — one crouches, leaps, shrinks onto the other's head, presses twice and kicks back to its slot; worn headphones get swatted off with a fall animation and are put back on afterwards; with a single pet it becomes an on-the-spot jump cheer.
 
 - Stage right-click / interaction menu → 🧸 Head-Stack plays it on demand, and the short idle pool also fires it now and then; the classic window no longer has any head-stack entry or toggle, and the old `enable_head_stack` config key has been removed.
-- Stage Settings → Headphones & Music Groove lets you choose the accessory model and color (when set to Off, music still auto-wears the default AirPods Max).
+- Stage Settings → Headphones & Music Groove lets you choose the accessory model and color (Off means it will not auto-wear; manually enabling "🎧 Listen & Groove" temporarily switches it to BearPods Max).
 
 ## 🎹 Keyboard & Mouse Makeovers
 
@@ -259,7 +260,7 @@ Right-click inside the stage window → "Stage Settings" (or the stage menu → 
 </td>
 <td valign="top">
 <h3>🌙 Exit & Performance</h3>
-Quitting plays the full "kick off work" exit animation before the pet actually leaves (tray, settings, hotkey and right-click menu all share the same path). Rendering pauses automatically while the stage window is hidden and is capped at about 30 fps while visible, so idle time costs less power.
+Quitting plays the full "kick off work" exit animation before the pet actually leaves (tray, settings, hotkey and right-click menu all share the same path). Rendering pauses automatically while the stage window is hidden; while visible it adapts by state: typing, interactions, headphone transitions and Head-Stack run at 60 fps, idle steps down, music runs at 30 fps (15 fps in power-saving) and sleep at 15 fps (8 fps in power-saving). A Power Saving toggle in settings caps rendering at 30 fps for even lower idle cost.
 </td>
 </tr>
 </table>
@@ -303,7 +304,7 @@ Quitting plays the full "kick off work" exit animation before the pet actually l
 | Item | Details |
 |---|---|
 | Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| Current version | v1.35.0 |
+| Current version | v1.36.0 |
 | OS | Windows 10 / 11 (64-bit) |
 | Installation | None — just double-click to run |
 | Data location | `%APPDATA%\BubuYier` — assets and config are directly editable |
@@ -344,7 +345,7 @@ Make sure "Click-through" is off. When enabled, mouse events pass straight to th
 v1.23.1 fixes the blank About page and modal lock-up. If you still hit it, end any leftover process and reopen.
 
 **Colors didn't change after switching skins?**  
-Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.35.0.
+Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.36.0.
 
 **Can I use my own images?**  
 Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF files into `表情包库/静态`, `表情包库/动态`, or `插画库`, then click "Refresh Asset Library".
@@ -359,6 +360,15 @@ Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF f
 - AI chat requires your own API key; the key is stored only in your local configuration.
 - Public repositories and release packages contain no creator machine paths, usernames, machine IDs, tokens, or personal configuration.
 - The asset library is read entirely locally; delete `%APPDATA%\BubuYier` to erase all local data.
+
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
+
+---
+
+## 🙏 Upstream Credits & License
+
+- Parts of the Keyboard Stage — vector characters, keyboard, mouse, accessories, Head-Stack and render cadence — are adapted from **RedIce007/YIERBUBU** (<https://github.com/RedIce007/YIERBUBU>) under the **MIT License** (Copyright (c) 2026 RedIce007). Ported files were adapted to this fork's signatures and state bridge; see `THIRD_PARTY_LICENSES.md` for full notices.
+- This project as a whole is licensed under **GNU GPL v3.0**; see `LICENSE`.
 
 <p align="right"><a href="#readme-top">↑ Back to top</a></p>
 

@@ -1,0 +1,47 @@
+# 第三方许可与开源致谢
+
+本项目整体按 **GNU General Public License v3.0（GPL-3.0）** 分发，完整文本见项目根 `LICENSE`。
+
+## RedIce007/YIERBUBU
+
+- 项目地址：https://github.com/RedIce007/YIERBUBU
+- 使用方式：`redice_web/vendor/redice/src/` 移植并改编其 TypeScript 源码（Canvas 2D 角色、键盘、鼠标、椅子部件、场景绘制、耳机配饰、叠叠乐、听歌律动与渲染节奏），由 `redice_web/src/main.ts` 做状态桥适配（对 `headphoneState.ts`、`headStack.ts`、`bearScene.ts` 等文件有面向本 fork 签名的修改）；`redice_tauri/src/input.rs` 改编其 Tauri Raw Input 模块，并按上游 `f5cd1cb` 补入锁屏 / 切桌面 / 睡眠输入复位逻辑（`Win32_System_Power`、`Win32_System_RemoteDesktop`）。
+- 许可：MIT License，与 GPL-3.0 兼容。角色形象版权归原作者 RedIce007 所有；本项目仅在 MIT 许可范围内使用其代码与矢量绘制，商业分发前请自行确认角色形象授权。
+
+```text
+MIT License
+Copyright (c) 2026 RedIce007
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Tauri 2 / WebView2（默认小壳）
+
+- 使用方式：`redice_tauri` 使用 Tauri 2.12.7 构建透明置顶舞台，`WebView2Loader.dll` 随程序分发；渲染依赖系统已安装的 Microsoft Edge WebView2 Runtime（Win10 22H2 / Win11 通常自带，缺失时需安装）。
+- 许可：Tauri 及其 Rust 依赖为 MIT / Apache-2.0 双许可；WebView2 Runtime 由 Microsoft 按其分发条款提供，本项目不修改、不重打包其二进制。
+
+## Electron / Chromium（可选回退运行时）
+
+- 使用方式：仅当 Tauri 小壳缺失时，才回退到 `redice_runtime_win64.zip` 内的 Electron 45.7.0 运行时；该包不进入主 EXE。运行时包内保留 `LICENSE` 与 `LICENSES.chromium.html` 原文。
+- 许可：Electron 为 MIT；Chromium 及其依赖按其各自开源许可分发，详见运行时包内 `LICENSES.chromium.html`。
+
+## bubuyier520/yierbubu-releases
+
+- 项目地址：https://github.com/bubuyier520/yierbubu-releases
+- 使用方式：仅参考 Windows 安装包与分发说明的组织方式；该仓库不含源码，本项目未复制其安装包或资源。

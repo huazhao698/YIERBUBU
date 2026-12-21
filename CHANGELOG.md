@@ -1,5 +1,18 @@
 # 更新日志
 
+## v1.36.0（2026-12-21）
+
+### 键鼠舞台真正对齐上游 RedIce007/YIERBUBU `38cd64b`
+
+- **耳机状态机闭环**：`vendor/redice/src/headphoneState.ts` 替换为上游 250 行完整实现（`HeadphoneController`、逐侧戴摘过渡、换型号先摘后戴、动作前自动摘、exit 排队、`onBlockerFinished`、`cancelAutoPending`）；新增 `headphones.ts`（逐侧戴摘过渡绘制）与 `renderCadence.ts`（`MotionCadence` / `idleInterval`）。`main.ts` 接入耳机偏好同步、动作前摘耳机、退场先摘完再蹬桌下班、叠叠乐拍飞后 `resetToOff` 并在阻塞结束后自动戴回。
+- **叠叠乐耳机联动**：`headStack.ts` / `headStackFrames.ts` 换上游版，`drawHeadStackFrame` 接收 `WornHeadphones`；头戴耳机被拍飞并播落地动画，EarPods 走 `drawStackEarPods`。
+- **听歌视觉与检测对齐**：`bearScene.ts` 接入听歌领结（`musicRibbon/musicBow`）；`music_bridge.py` 增加播放器白名单（网易云 / QQ 音乐 / 酷狗 / 酷我 / Spotify / Apple Music / iTunes）与 0.35 s 轮询；`main.ts` 仅当当前角色真正戴着耳机时以 350 ms 轮询（600 ms 超时防卡），浏览器 / 视频 / Wallpaper Engine 不触发。`off` 不再自动戴耳机，手动「听歌律动」才临时切 BearPods Max。
+- **按角色配饰记忆**：`stagePrefs.ts` 新增 `accessories: {一二, 布布}` 与 `powerSaving`，旧全局字段自动迁移；`petUi.ts` 按角色读写配饰与高亮，设置页新增「省电模式」开关。
+- **60 fps 分档与省电**：按键 / 互动 / 戴摘过渡 / 叠叠乐 60 fps，待机按 `idleInterval` 自动降速，听歌 30 fps（省电 15）、睡眠 15（省电 8）；`petGetFx` / `petFxStats` 暴露耳机状态、听歌监控与省电信息。
+- **锁屏 / 切桌面 / 睡眠输入复位（Tauri 外壳）**：`Cargo.toml` 加 `Win32_System_Power`、`Win32_System_RemoteDesktop`；`input.rs` 新增消息窗口 `wnd_proc`、`SessionWatchers`（WTS 会话通知失败重试、电源通知、`EVENT_SYSTEM_DESKTOPSWITCH` 钩子）与 `WM_RESET_INPUT`（复位鼠标、通知前端 Reset、`reset_gate` 丢弃旧排队输入）。
+- **文档与许可**：修正 README / README_EN 中 v1.35 超前的耳机描述，新增 RedIce007/YIERBUBU MIT 致谢段；`THIRD_PARTY_LICENSES.md` 更新移植与修改说明并纳入 `release.py` 发布同步；CHANGELOG / `docs/架构说明.md` / `docs/启动问题说明.md` / `docs/最终检查.md` 同步 v1.36.0。
+- **测试**：新增 `tests/test_v136_stage_upstream.py`，更新 v1.34 / v1.35 版本与旧禁用断言；`npm run build`、Node 测试、全量 pytest、`audit_exceptions.py --check` 与双 EXE 自检通过后发布 v1.36.0。
+
 ## v1.35.0（2026-12-21）
 
 ### 键鼠舞台回补上游 RedIce007/YIERBUBU（2026-12-17 后新提交）+ 经典窗口移除叠叠乐
