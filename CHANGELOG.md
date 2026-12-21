@@ -1,5 +1,16 @@
 # 更新日志
 
+## v1.32.0（2026-12-21）
+
+### 耳机配饰与听歌律动
+
+- **耳机配饰 `accessories.py`（新增）**：AirPods Max 风格参数化矢量耳机（银色 / 午夜黑两色），状态机与 RedIce 桌宠对齐：`off → putting_on → wearing → taking_off → off`，戴上 1850 ms、摘下 1550 ms；切色时先摘后戴；叠图在 300×300 画布 2 倍超采样抗锯齿绘制，耳罩 + 头梁 + 网罩 + 耳垫 + 高光全部参数化。戴耳机时角色缩到 86% 并保持底部对齐，窗口尺寸不变，为头顶头梁留出空间。
+- **听歌律动 `music_motion.py`（新增）**：纯数学律动曲线（100 BPM、24 拍 14.4 秒无缝循环），输出倾角 / 起伏 / 前倾 / 横向位移 / 闭眼量 / 点头；进入延迟 0.8 s、淡入 0.6 s、暂停 0.28 s 淡出（0.2 s 内基本回正）；每 4 拍冒一个音符；减弱动态时幅度降到 35%。
+- **外部播放器监听 `music_monitor.py`（新增）**：WASAPI `IAudioSessionManager2` 只读枚举系统音频会话，先把会话 QI 到 `IAudioSessionControl2` 再取进程名，只认白名单 `cloudmusic.exe / QQMusic.exe / KuGou.exe / kwmusic.exe / Spotify.exe / AppleMusic.exe / iTunes.exe`——`wallpaper64.exe` 长期 Active 不会误触；轮询空闲 1 s、命中 0.15 s、失败退避 15 s，只读不控制播放与音量。
+- **渲染接入**：`classic_rig.py` 接入耳机叠图与律动位移（倾角 / 起伏 / 前倾 / 横移）与音符；`render_source.py` 新增 `MUSIC_VEC` 状态：待机放歌满 0.8 s 经交叉淡化进入律动，互动 / 打字结束后若还在放歌则回到律动，停歌且耳机摘完再淡出回 GIF；`pet_window.py` 的 `PetCanvas` 每拍驱动监听与戴摘（摸脸摸头、遮挡反应、待机大动作时先摘），静态图待机且未开减弱动态时保留 8 fps 低频节拍用于发现放歌；`_music_state()` 改为「外部监听优先、MCI 兜底」。
+- **设置与配置**：`config.py` 与 `data_default/config.json` 新增 `enable_headphones`、`headphone_model`、`headphone_color`、`enable_music_groove`；设置页「外观与互动」新增「🎧 耳机配饰与听歌律动」小节（开关、型号、配色、律动开关）。
+- **测试与文档**：新增 `tests/test_v132_music_headphones.py`（24 项）覆盖状态机时长、切色先摘后戴、两色叠图差异、律动包络/暂停回正/音符/减弱动态、白名单精确匹配、轮询节流与失败退避、缩身贴底、RenderSource 各状态切换、`_music_state` 外部优先与 MCI 兜底、配置模板同步。全量 **382 passed, 5 subtests passed**；`tools/audit_exceptions.py --check` 通过。README / README_EN 新增耳机章节并同步版本 v1.32.0。
+
 ## v1.31.0（2026-12-21）
 
 ### 输入状态复位：锁屏 / 睡眠唤醒 / 切换桌面后不再残留按键
