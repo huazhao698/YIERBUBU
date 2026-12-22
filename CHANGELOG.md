@@ -10,7 +10,7 @@
 - **测试**：新增 `tests/test_v1373_stage_menu_music.py` 9 项（前后端与 Rust 契约、MusicBridge 本地状态合并与外部优先、IPv4/IPv6 双回环、真实 MCI 播放/暂停/停止探测、插件命令消费与打开设置联动、Playwright + Edge 菜单/插件启用回经典/关于页/赞赏码图片加载/失焦不收起/Esc 逐级返回）；同步更新既有版本断言。全量 pytest **475 passed, 5 subtests passed**；Node 测试 `stageUpstream` 10/10、`stageFxCore` 10/10；`tools/audit_exceptions.py --check` 关键链路未发现裸静默。
 - **外壳重建**：通过临时 CI 分支 `ci/stage-v1.37.3` 触发 GitHub Actions `build-stage.yml` run `50978688087`（commit `b2263fd`）重建 Tauri 外壳（`redice_tauri.exe` 7,192,576 B / SHA256 `8a92602ed0931766efacd050b639c6e101c64165df2ccf9c5aa95d5ea137fa38`，内嵌 v1.37.3 前端资源）并更新 `build_info.json`；构建完成后立即删除临时分支，公开仓库 `main` 全程保持仅发行物。
 - **双版构建与自检**：`YIERBUBU.exe` 147,450,468 B / SHA256 `5e18df58e86232262ad1b1600774efbb0d3a48ba8734f0ba1fbe3c8f9c5a6259`；`布布一二桌宠_v1.37.3.exe` 147,453,913 B / SHA256 `b4770e9faeb4f3cb2d4d5db110c237139262edfce9dace70908f8d3d832ced13`；双版 `--selftest` 均 **59/59 PASS**。以隔离 `BUBU_DATA_DIR` 启动 YB 版实测自动拉起内嵌 `redice_tauri.exe` 并显示 `RedIceStage` 窗口，生成 `stage_plugins.json`（版本 1.37.3、17 个插件、450 个可用形象），未产生 `soft_error.log`。
-- **公开仓库发布**：同步 `v1.37.3` Release 与仓库根目录 `YIERBUBU.exe`、中英文 README、CHANGELOG；按本次要求删除旧版本 Release 中的 exe 附件（保留各 Release 与 Tag 条目，不改动版本记录）。
+- **公开仓库发布与旧版清理**：同步 `v1.37.3` Release 与仓库根目录 `YIERBUBU.exe`、中英文 README、CHANGELOG；按本次要求清空旧版本 Release 中的 exe 附件，并进一步删除全部旧版本 Release 条目与对应 Tag（GitHub 自动生成的版本 .zip / .tar.gz 归档随 Tag 一并移除），仅保留 `v1.37.3` Release 与 Tag。
 
 ## v1.37.2（2026-12-22）
 
