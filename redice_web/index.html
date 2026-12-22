@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/ui.css" />
+    <style>
+      html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+      html, body { -webkit-app-region: no-drag; }
+      body { user-select: none; font-family: "Microsoft YaHei", system-ui, sans-serif; }
+      canvas { display: block; width: 100vw; height: 100vh; -webkit-app-region: no-drag; cursor: default; }
+      #rest-reminder-acknowledge {
+        position: absolute; z-index: 5; padding: 0; border: 0; background: transparent;
+        outline: none; cursor: pointer; touch-action: manipulation;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" width="600" height="500"></canvas>
+    <button id="rest-reminder-acknowledge" type="button" hidden>点我伸懒腰</button>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
