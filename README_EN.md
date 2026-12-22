@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · **English**
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1372" alt="NoNo & Yier Desktop Pet v1.37.2" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1373" alt="NoNo & Yier Desktop Pet v1.37.3" width="100%">
 
 <h1>NoNo ♥ Yier Desktop Pet</h1>
 
@@ -15,7 +15,7 @@ Yier and Bubu will nuzzle your mouse, type along with your keyboard, and quietly
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-Current version **v1.37.2** · Dec 22, 2026
+Current version **v1.37.3** · Dec 22, 2026
 
 ### [⬇ Download YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -191,6 +191,13 @@ Aligned with the latest RedIce007/YIERBUBU commit: enable Stage Settings → Res
 - Choose "Skip fishing/phone" (the timer restarts when the pet starts fishing or using its phone) or "Fixed interval".
 - Game mode, character handoff and manual interactions delay the reminder; disabling it leaves other idle actions and interactions untouched, and changes from the settings window sync to the stage live.
 
+## 🧩 Stage Context Menu: Plugins · About · Tip Jar
+
+- The stage context menu now includes About and 🌷 Huazhao's Tip Jar pages, matching the classic window: version, available skin / plugin / hotkey stats, author and IP credits, project links, and the tip card image. These pages stay open on focus loss; use Back or Esc to return to the menu, then Esc again to dismiss it.
+- A new Plugins submenu lists every plugin with its on/off state. Enabling an inactive plugin from the stage closes the Keyboard Stage and returns to the classic desktop pet with that plugin loaded; disabling an active plugin keeps you on the stage.
+- The "Open all plugin settings in the classic pet" item returns to the classic window and opens the Plugins tab in Settings directly.
+- Playback from the classic song-request plugin is now forwarded to the stage music bridge: while a song plays in the classic pet, the stage recognizes it and grooves to the beat; pause/stop ends the groove, and an external player still takes priority when it is playing.
+
 ## 🎹 Keyboard & Mouse Makeovers
 
 The keyboard and mouse on your desktop are not props, and they're not limited to one color. Classic desktop pet and Keyboard Stage are configured separately — enable whichever side should respond; they never compete for input.
@@ -322,7 +329,7 @@ Quitting plays the full "kick off work" exit animation before the pet actually l
 | Item | Details |
 |---|---|
 | Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| Current version | v1.37.2 |
+| Current version | v1.37.3 |
 | OS | Windows 10 / 11 (64-bit) |
 | Installation | None — just double-click to run |
 | Data location | `%APPDATA%\BubuYier` — assets and config are directly editable |
@@ -363,7 +370,7 @@ Make sure "Click-through" is off. When enabled, mouse events pass straight to th
 v1.23.1 fixes the blank About page and modal lock-up. If you still hit it, end any leftover process and reopen.
 
 **Colors didn't change after switching skins?**  
-Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.37.2.
+Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.37.3.
 
 **Can I use my own images?**  
 Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF files into `表情包库/静态`, `表情包库/动态`, or `插画库`, then click "Refresh Asset Library".

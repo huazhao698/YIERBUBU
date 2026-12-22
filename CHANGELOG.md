@@ -1,5 +1,17 @@
 # 更新日志
 
+## v1.37.3（2026-12-22）
+
+### 键鼠舞台菜单补齐：插件子菜单 + 关于页 + 花朝赞赏码 + 经典点歌识别
+
+- **舞台菜单关于页 / 花朝赞赏码**：`redice_web/src/petUi.ts` 的右键菜单新增「关于」与「🌷 花朝赞赏码」；信息页复用菜单面板窗口展示并可自适应扩宽至 560 px，展示版本、本地/分享版说明、可用形象数、已启用 / 全部插件数、生效快捷键、能做什么、作者与 IP 原创作者致谢、主页 / 项目地址、查看赞赏码入口；赞赏码页展示与经典窗口一致的专属赞赏卡图片与文案。信息页打开时菜单窗失焦不再自动收起，支持「返回」「关闭」、Esc 逐级返回以及外部链接打开（Rust `open_url` 命令，仅放行 http/https）。头像、赞赏卡素材在构建时打进前端包，版本与统计由经典宿主写出快照同步。
+- **舞台插件子菜单与经典桌宠联动**：新增「插件」子菜单列出全部插件及启用状态；点击未启用插件时经 Rust `stage_plugin_action` 写入 `stage_plugin_command.json`，经典宿主在 Tk 线程增量加载该插件（不重建其它插件），同时舞台写 `enabled=false` 并关闭舞台回到经典窗口；点击已启用插件则原地停用并留在舞台。子菜单底部「到经典桌宠查看全部插件设置」会关闭舞台并让经典窗口直接打开设置页「插件」分页。经典宿主启动舞台前写出 `stage_plugins.json` 快照（`redice_pet.py` 新增两类文件定位函数，Rust 新增 `stage_plugins` / `stage_plugin_action` 命令）。
+- **经典点歌插件播放状态接入舞台听歌律动**：由于 Windows MCI 别名按线程归属，后台听歌桥线程无法直接查询经典 Tk 线程打开的 `bubu_music` 别名；改由经典宿主在 Tk 主线程每 650 ms 只读查询 `status bubu_music mode`，并把播放状态与当前曲目（`plugins.set_local_music_source` / `local_music_source`）写入 `MusicBridge.set_local_state()`。`/music` 在外部播放器未播放时合并本地状态，暂停/停止立即转为未播放，外部播放器播放时仍优先；舞台沿用既有自动临时戴耳机与听歌律动逻辑。
+- **测试**：新增 `tests/test_v1373_stage_menu_music.py` 9 项（前后端与 Rust 契约、MusicBridge 本地状态合并与外部优先、IPv4/IPv6 双回环、真实 MCI 播放/暂停/停止探测、插件命令消费与打开设置联动、Playwright + Edge 菜单/插件启用回经典/关于页/赞赏码图片加载/失焦不收起/Esc 逐级返回）；同步更新既有版本断言。全量 pytest **475 passed, 5 subtests passed**；Node 测试 `stageUpstream` 10/10、`stageFxCore` 10/10；`tools/audit_exceptions.py --check` 关键链路未发现裸静默。
+- **外壳重建**：通过临时 CI 分支 `ci/stage-v1.37.3` 触发 GitHub Actions `build-stage.yml` run `50978688087`（commit `b2263fd`）重建 Tauri 外壳（`redice_tauri.exe` 7,192,576 B / SHA256 `8a92602ed0931766efacd050b639c6e101c64165df2ccf9c5aa95d5ea137fa38`，内嵌 v1.37.3 前端资源）并更新 `build_info.json`；构建完成后立即删除临时分支，公开仓库 `main` 全程保持仅发行物。
+- **双版构建与自检**：`YIERBUBU.exe` 147,450,468 B / SHA256 `5e18df58e86232262ad1b1600774efbb0d3a48ba8734f0ba1fbe3c8f9c5a6259`；`布布一二桌宠_v1.37.3.exe` 147,453,913 B / SHA256 `b4770e9faeb4f3cb2d4d5db110c237139262edfce9dace70908f8d3d832ced13`；双版 `--selftest` 均 **59/59 PASS**。以隔离 `BUBU_DATA_DIR` 启动 YB 版实测自动拉起内嵌 `redice_tauri.exe` 并显示 `RedIceStage` 窗口，生成 `stage_plugins.json`（版本 1.37.3、17 个插件、450 个可用形象），未产生 `soft_error.log`。
+- **公开仓库发布**：同步 `v1.37.3` Release 与仓库根目录 `YIERBUBU.exe`、中英文 README、CHANGELOG；按本次要求删除旧版本 Release 中的 exe 附件（保留各 Release 与 Tag 条目，不改动版本记录）。
+
 ## v1.37.2（2026-12-22）
 
 ### 键鼠舞台：音乐自动识别修复 + 上游久坐休息提醒

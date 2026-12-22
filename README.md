@@ -4,7 +4,7 @@
 
 **简体中文** · [English](README_EN.md)
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1372" alt="NoNo哥♥一二姐桌面宠物 v1.37.2" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1373" alt="NoNo哥♥一二姐桌面宠物 v1.37.3" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
@@ -15,7 +15,7 @@
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-当前版本 **v1.37.2** · 2026-12-22
+当前版本 **v1.37.3** · 2026-12-22
 
 ### [⬇ 立即下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -191,6 +191,13 @@
 - 可选「避开摸鱼/玩手机」（桌宠自己进入钓鱼或玩手机时重新计时）或「固定间隔」。
 - 游戏模式、角色换班、手动互动期间会自动顺延；关闭提醒不影响其他待机与互动，也支持通过设置窗实时同步到舞台。
 
+## 🧩 舞台右键菜单：插件 · 关于 · 花朝赞赏码
+
+- 舞台右键菜单新增「关于」与「🌷 花朝赞赏码」，与经典窗口同步展示版本、可用形象 / 插件 / 快捷键统计、作者与 IP 致谢、项目链接及赞赏码图片；打开信息页时不会因窗口失焦自动消失，点「返回」或按 Esc 回到菜单，再按一次 Esc 收起菜单。
+- 新增「插件」子菜单：列出全部插件并显示开关状态。在舞台里开启尚未启用的插件时，会自动收起键鼠舞台回到经典桌宠并加载该插件；关闭已开启的插件则留在舞台。
+- 子菜单底部「到经典桌宠查看全部插件设置」会切回经典桌宠并直接打开设置页的插件分页。
+- 经典点歌插件（点歌 / 歌词播放器）的播放状态会同步到键鼠舞台听歌桥：在经典桌宠播放歌曲时，舞台同样能识别并跟随节奏摇摆；暂停或停止后律动结束，外部播放器播放时仍以外部播放器优先。
+
 ## 🎹 键鼠也能换装
 
 桌面上这套键盘和鼠标不是摆设，也不是只有一种颜色。经典桌宠和键鼠舞台分开设置，想要哪边回应就开哪边，不会两边一起抢戏。
@@ -322,7 +329,7 @@
 | 项目 | 说明 |
 |---|---|
 | 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| 当前版本 | v1.37.2 |
+| 当前版本 | v1.37.3 |
 | 系统 | Windows 10 / 11（64 位） |
 | 安装 | 无需安装，双击运行 |
 | 数据位置 | `%APPDATA%\BubuYier`，素材与配置都可直接编辑 |
@@ -363,7 +370,7 @@
 v1.23.1 已修复关于页空白和模态卡死问题；如果仍遇到，结束残留进程后重新打开即可。
 
 **皮肤切换后没变化？**  
-v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.37.2 即可。
+v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.37.3 即可。
 
 **素材想换成自己的图？**  
 右键菜单 → 素材库 → 打开素材库文件夹；按 `表情包库/静态`、`表情包库/动态`、`插画库` 分类放入 PNG/GIF，再点「刷新素材库」。
