@@ -1,5 +1,16 @@
 # 更新日志
 
+## v1.37.2（2026-12-22）
+
+### 键鼠舞台：音乐自动识别修复 + 上游久坐休息提醒
+
+- **音乐识别根因修复**：原 `syncMusicMonitor()` 要求当前角色已经戴着耳机才开始轮询听歌桥，而默认配饰 `off` 时永远不会戴耳机，形成死循环；同时 `listen` 手动听歌会把配饰永久改成 BearPods Max。现改为只要设置页未关闭 `autoMusic` 就持续轮询（350ms，省电 1s），即使配饰为 `off`，检测到支持的音乐播放器放歌也会临时戴上 BearPods Max 跟随律动，停播宽限 4 秒后自动平滑摘回，不改写常驻配饰；手动「🎧 听歌律动」同样只临时戴/摘耳机。`music_bridge.py` 同时监听本机回环的 IPv4 与 IPv6 地址，解决 `localhost` 优先解析 IPv6 时连接失败/超时；设置窗修改通过 `storage` 事件实时同步主舞台。
+- **上游久坐休息提醒**：移植 RedIce007/YIERBUBU commit `753a7f8`（`src/restReminder.ts`）绘制与提醒流程：设置页新增「久坐休息提醒」开关、20/30/45/60/90 分钟间隔、避开摸鱼/玩手机或固定间隔；到点揉脸提醒并弹出可点击云朵按钮，点击/超时后伸懒腰恢复计时；游戏/换班/手动互动自动顺延。
+- **测试**：新增 `tests/test_v1372_music_detect.py` 6 项（源码契约、IPv4/IPv6 双回环桥、Playwright+Edge 自动临时戴耳机与停播摘回、手动 listen 不改持久化配饰、休息提醒完整周期），全部通过；同步更新 `tests/test_v136_stage_upstream.py` 的 README 断言；全量 pytest **466 passed, 5 subtests passed**，Node 测试 10/10；`tools/audit_exceptions.py --check` 关键链路未发现裸静默。
+- **外壳重建**：舞台源码推送仓库 `main`（commit `09fcb07`），GitHub Actions `build-stage.yml` run `50972127207` 重建 Tauri 外壳（`redice_tauri.exe` 6,879,232 B / SHA256 `a670d3851d967c12539144ac402d2c7715de505abf822874dbeca3adddb20c47`，内嵌 v1.37.2 前端资源）并更新 `build_info.json`。
+- **双版构建与自检**：`YIERBUBU.exe` 146,826,847 B / SHA256 `eb9b10d823242846783fc2026dfb004ae6650878b86fe50e92b9bd62a79b51f4`；`布布一二桌宠_v1.37.2.exe` 146,831,995 B / SHA256 `c10cb7e4b2c787f41f189b2bb95c6c7588c00fa1d900482912f08c379c1d4df9`；双版 `--selftest` 均 **59/59 PASS**。
+- **公开仓库仅保留发行物**：发布后 `main` 仅保留 `YIERBUBU.exe`、README、CHANGELOG、许可与展示图片，临时构建用源码目录与 CI 工作流已清除；`v1.37.2` Release 已创建并为 latest。
+
 ## v1.37.1（2026-12-22）
 
 ### 键鼠舞台：切换角色换班交接 + 待机动画完善

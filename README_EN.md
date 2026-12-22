@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · **English**
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1371" alt="NoNo & Yier Desktop Pet v1.37.1" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1372" alt="NoNo & Yier Desktop Pet v1.37.2" width="100%">
 
 <h1>NoNo ♥ Yier Desktop Pet</h1>
 
@@ -15,7 +15,7 @@ Yier and Bubu will nuzzle your mouse, type along with your keyboard, and quietly
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-Current version **v1.37.1** · Dec 22, 2026
+Current version **v1.37.2** · Dec 22, 2026
 
 ### [⬇ Download YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -171,17 +171,25 @@ Tray resident, automatic hotkey conflict fallback, and graceful error recovery. 
 
 Play music in NetEase Cloud Music, QQ Music, KuGou, Spotify (Apple Music / iTunes are recognized too) and Yier or Bubu puts on headphones in both the classic desktop pet and the Keyboard Stage (AirPods Max style in the classic window; BearPods Max / BearPods / four Beihai Bears on the stage), then sways, bobs, closes its eyes to the beat and lets little music notes float above its head.
 
-- Read-only monitoring of Windows audio sessions (the stage reads Windows media state through a local-only loopback music bridge with a supported-player allowlist and ~0.35 s latency; it is never exposed externally) — it never controls playback or touches the volume. Wallpaper Engine, browsers and videos do not count as music.
-- On the stage, first pick a headphone model for the current character and keep it enabled under Settings → Headphones & Music Groove (remembered separately for Yier and Bubu); auto-groove only runs while headphones are actually worn. Pausing or closing the player stops the swaying; headphones are taken off only when the accessory is disabled. A selected accessory stays on even without music.
+- Read-only monitoring of Windows audio sessions (the stage reads Windows media state through a local-only loopback music bridge with a supported-player allowlist and ~0.35 s latency; it is never exposed externally) — it never controls playback or touches the volume. Wallpaper Engine, browsers and videos do not count as music. The bridge listens on both IPv4 and IPv6 loopback so `localhost` works whichever family resolves first.
+- On the stage you no longer need to pick headphones first: with auto-groove enabled, even when the character's accessory is Off, detecting a supported player starts a temporary BearPods Max wear and sways to the beat; about 4 seconds after music stops the headphones are smoothly taken off without changing your saved accessory. If you did choose a permanent accessory model, that model is used and stays on.
+- Manual "🎧 Listen & Groove" is also temporary: turning it off takes the headphones off and never permanently rewrites the accessory to BearPods Max.
 - The stage headphone state machine animates putting on and taking off (EarPods ~3.4 s, over-ear ~1.85 s) and takes off before switching models; cheek rubs, stretching, makeup, fishing, naps and quitting take headphones off first. During Head-Stack a companion swats them off and they are put back on afterwards. Input state resets after lock, desktop switch and sleep/resume so keys never stick.
-- Accessory and groove can be toggled or recolored separately under Settings → Appearance & Interaction → Headphones & Music Groove; the stage settings page lets you choose a model and color per character, or toggle "🎧 Listen & Groove" manually (setting the current character to Off switches it to BearPods Max automatically).
+- Accessory and groove can be toggled or recolored separately under Settings → Appearance & Interaction → Headphones & Music Groove; the stage settings page lets you choose a model and color per character (remembered separately for Yier and Bubu), or toggle "🎧 Listen & Groove" manually.
 
 ## 🧸 Head-Stack Easter Egg (Keyboard Stage)
 
 Head-stack has moved out of the classic window and into the Keyboard Stage as a vector frame-by-frame show: with both pets on stage, Yier and Bubu take turns performing a roughly 4.4-second stack — one crouches, leaps, shrinks onto the other's head, presses twice and kicks back to its slot; worn headphones get swatted off with a fall animation and are put back on afterwards; with a single pet it becomes an on-the-spot jump cheer.
 
 - Stage right-click / interaction menu → 🧸 Head-Stack plays it on demand, and the short idle pool also fires it now and then; the classic window no longer has any head-stack entry or toggle, and the old `enable_head_stack` config key has been removed.
-- Stage Settings → Headphones & Music Groove lets you choose the accessory model and color (Off means it will not auto-wear; manually enabling "🎧 Listen & Groove" temporarily switches it to BearPods Max).
+- Stage Settings → Headphones & Music Groove lets you choose the accessory model and color (Off means it is not worn at rest; detecting music or manually enabling "🎧 Listen & Groove" temporarily wears BearPods Max without changing the saved choice).
+
+## ☕ Rest Reminder (Keyboard Stage)
+
+Aligned with the latest RedIce007/YIERBUBU commit: enable Stage Settings → Rest Reminder and every 20 / 30 / 45 / 60 / 90 minutes (default 30) Yier or Bubu rubs their cheeks as a reminder, then shows a cloud "Time to rest" button after 3 seconds; clicking it (or letting it time out) makes the pet stretch before getting back to work.
+
+- Choose "Skip fishing/phone" (the timer restarts when the pet starts fishing or using its phone) or "Fixed interval".
+- Game mode, character handoff and manual interactions delay the reminder; disabling it leaves other idle actions and interactions untouched, and changes from the settings window sync to the stage live.
 
 ## 🎹 Keyboard & Mouse Makeovers
 
@@ -314,7 +322,7 @@ Quitting plays the full "kick off work" exit animation before the pet actually l
 | Item | Details |
 |---|---|
 | Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| Current version | v1.37.1 |
+| Current version | v1.37.2 |
 | OS | Windows 10 / 11 (64-bit) |
 | Installation | None — just double-click to run |
 | Data location | `%APPDATA%\BubuYier` — assets and config are directly editable |
@@ -355,7 +363,7 @@ Make sure "Click-through" is off. When enabled, mouse events pass straight to th
 v1.23.1 fixes the blank About page and modal lock-up. If you still hit it, end any leftover process and reopen.
 
 **Colors didn't change after switching skins?**  
-Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.37.1.
+Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.37.2.
 
 **Can I use my own images?**  
 Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF files into `表情包库/静态`, `表情包库/动态`, or `插画库`, then click "Refresh Asset Library".

@@ -8,6 +8,7 @@
 - 使用方式：`redice_web/vendor/redice/src/` 移植并改编其 TypeScript 源码（Canvas 2D 角色、键盘、鼠标、椅子部件、场景绘制、耳机配饰、叠叠乐、听歌律动、渲染节奏、v1.37.0 的 `cola.ts` 与 `cookie.ts` 喝可乐/吃饼干动作，以及 v1.37.1 的 `characterSwitch.ts` 与 `switchPoses.ts` 换班交接动作），由 `redice_web/src/main.ts` 做状态桥适配（对 `headphoneState.ts`、`headStack.ts`、`bearScene.ts` 等文件有面向本 fork 签名的修改）；`redice_tauri/src/input.rs` 改编其 Tauri Raw Input 模块，并按上游 `f5cd1cb` 补入锁屏 / 切桌面 / 睡眠输入复位逻辑（`Win32_System_Power`、`Win32_System_RemoteDesktop`）。
 - v1.37.0 移植来源：上游 `RedIce007/YIERBUBU` commit `7648873`（喝可乐 `src/cola.ts`）与 `48cefa3`（吃饼干 `src/cookie.ts`）；同步改编 `drawUtils.ts`（圆角矩形）、`drumstick.ts`（导出咀嚼姿态/碎屑绘制供饼干复用）、`idleActions.ts` 与 `bearScene.ts` 的动作分支。`redice_web/vendor/redice/src/cola.ts`、`cookie.ts` 保留原文件，未删改版权头。
 - v1.37.1 移植来源：上游 `RedIce007/YIERBUBU` commit `48cefa3`（换班交接 `src/characterSwitch.ts`、`src/switchPoses.ts` 姿态序列，配套 `drawUtils.ts` 的 `poseSequence` 缓存）；`redice_web/vendor/redice/src/characterSwitch.ts`、`switchPoses.ts` 保留原文件，未删改版权头；`main.ts` 中的选角状态机、待机调度与摸鱼收竿退出为本 fork 适配实现。
+- 本地热修补移植：上游 `RedIce007/YIERBUBU` commit `753a7f8`（`src/restReminder.ts` 可配置久坐休息提醒，`redice_web/vendor/redice/src/restReminder.ts` 原样保留版权头），由 `main.ts` 接入提醒状态机与按钮交互，`stagePrefs.ts` / `petUi.ts` / `index.html` 补配置与设置项。
 - 许可：MIT License，与 GPL-3.0 兼容。角色形象版权归原作者 RedIce007 所有；本项目仅在 MIT 许可范围内使用其代码与矢量绘制，商业分发前请自行确认角色形象授权。
 
 ```text
