@@ -1,5 +1,40 @@
 # 更新日志
 
+## v1.40.0（2026-12-22）
+
+### 插件契约 v2 与内容包机制（本地预演版）
+
+- **插件契约 v2**：新增 `plugin_host.py`（纯逻辑，不依赖 Tk）：`PluginHost` 生命周期状态机（`idle → loading → ready / failed → unloading`），记录加载次数、失败次数、重载次数、最近耗时与最近错误；`EventBus` 作为插件间唯一事件通道，单个订阅回调抛异常只记录日志、不影响其他订阅者；`run_guarded` 为非 UI 操作提供守护线程 + 超时兜底，`Deadline` 提供协作式超时检查。`plugins` 模块继续保留原有 `add_plugin / remove_plugin / sync_plugins / load_plugins` 接口，新增 `reload_plugin`、`plugin_health_snapshot`、`publish_plugin_event`；构建失败只影响该插件，停用前调用可选 `on_plugin_disable / on_plugin_unload` 钩子（兼容有参/无参签名）。
+- **内容包机制**：新增 `content_packs.py`，`ContentPackManager` 负责内容包目录扫描、zip 安装（拒绝路径穿越、可执行文件、超限体积与符号链接）、manifest 校验（`schemaVersion / id / name / version / type / minAppVersion / files`，禁止 `entry / main / script / hooks` 等可执行字段）、版本兼容校验、预览、启用 / 停用与卸载；启停状态原子写入 `content_packs_state.json`，损坏自动隔离为 `.corrupt-<时间>`；卸载同时移除内容包目录与状态项，不留暂存目录。支持 `skin / sound / accessory / decoration` 四类纯数据素材。
+- **自检**：`selftest_exe.py` 的插件完整性检查保持 17 个内置插件，新增 `plugin_contract`（生命周期/事件隔离/超时/manifest 校验）与 `content_packs`（安装/启用/预览/卸载无残留）两项检查；双版自检项由 59 项增至 61 项。
+- **测试**：新增 `tests/test_v140_plugin_contract.py` 13 项（semver/manifest、生命周期故障隔离、事件总线异常隔离、钩子容错与超时、Deadline、插件构建故障注入与重载、内容包安装/启停/预览/卸载、非法包拒绝、损坏状态恢复、非法 id 拒绝，另含 4 项真实 Tk 卡片回归：`_icon` 可调用守卫、点歌卡片构造、重复 sync/reload 不重复、失败构造清理半成品）；详见 `docs/最终检查.md`。
+- **热修（2026-12-22）**：修复 v1.40.0 初版插件契约改造引入的点歌插件严重缺陷。根因有二：① 模块末尾目录登记循环误用 `for _k, _icon, ...`，把模块级 `_icon()` 辅助函数覆盖成字符串 `📋`，导致 `LyricsPlugin.__init__` 在 `_icon(...)` 处抛 `TypeError: 'str' object is not callable`，卡片只建到一半就失败；② `build_plugin()` 失败后未清理已经 `pack` 到 `plugin_frame` 的半成品控件，后续每次 `sync_plugins` 重试都再叠一张只有“🎤 点歌”标题的空壳卡片，最终出现三张重复点歌卡片。现改为循环变量使用 `_cat_*` 前缀、`build_plugin()` 失败时销毁本次新建的残留控件并仅在成功时登记 `_LIVE`；同时修复剪贴板监控在剪贴板为空时每秒写 `soft_error.log` 的噪声。双版 EXE 已重新构建，真实 PetWindow 与全部 17 个内置插件构造/重复同步回归均通过。
+- **插件全面审计热修（2026-12-22，未改版本号）**：对全部 17 个内置插件做真实 Tk 交互与网络/音频/截图回归后，修复审计发现的全部缺陷：① 待办按优先级排序展示却用显示索引操作原始列表导致勾选/删除错项，并兼容旧字符串待办、修正目录描述；② 翻译语言显示名与代码双向映射写反导致初始化标签错误、目标语言永远回退 `zh`、中译英输出中文，现改为统一 `_label_to_code/_code_to_label`，本地词典只在目标语言方向匹配；③ 点歌设置保存后同步 `music_source/source_var/音源按钮`；④ 截图目录缺失自动创建、不可用时回退默认目录并提示，PowerShell 兜底保存后校验文件真实存在；⑤ 新闻离线兜底不再把天气/待机占位文案伪装成新闻，改为“暂无新闻，请检查网络连接”；⑥ 今日运势空时间不再写 `ValueError` 错误日志，系统状态 PDH 预期失败仅记录到内存降级表而不刷 `soft_error.log`；⑦ 便签/剪贴板/翻译齿轮清空操作增加确认框，取消不丢数据。新增 7 项热修回归测试（`tests/test_v140_plugin_contract.py` 共 20 项），真实 MyMemory 中译英返回 `Hello.`、待办混合优先级操作、点歌设置同步、截图目录与兜底文件校验、新闻离线兜底、日志噪声与齿轮确认均通过；全量 pytest **522 passed, 5 subtests passed**，Node **20/20**，异常静默审计关键链路通过。
+- **发布口径**：本地保留完整源码；公开仓库只同步发行版 EXE、README、CHANGELOG、许可与展示图片，不上传任何源码。v1.40.0 当前本地预演+插件审计热修版本，按确认后构建并发布。
+
+## v1.39.0（2026-12-22）
+
+### 键鼠舞台生命感与长周期里程碑（本地预演版）
+
+- **活跃度状态机（宿主侧）**：新增 `stage_life.py` 的 `StageLifeEngine`，按真实键鼠活动、听歌状态与舞台会话计算 `active / short_idle / long_idle / deep_idle / suspended` 五档状态（60 秒 / 180 秒 / 480 秒阈值，听歌时保持活跃）；与舞台前端既有 60 / 30 / 15 / 8 fps 渲染分档对齐，暂停、切回经典或舞台未运行一律标记暂停并冻结计时。
+- **长周期里程碑系统**：持久化累计有效按键、鼠标活动、听歌时长、键鼠舞台陪伴时长与经典↔舞台切换次数；内置 11 个里程碑阈值（按键 500/2000/5000、鼠标 500/2000、听歌 15 分钟/1 小时、陪伴 30 分钟/2 小时、换班 10/50 次）。达到阈值只解锁徽章与低频小演出，不锁定任何既有功能。
+- **延后、冻结与恢复**：完整前台窗口/全屏、游戏模式、安静模式、暂停键鼠或省电标记（`stage_power_saving`）时自动延后小演出；暂停期间不计按键、鼠标、听歌与陪伴时长；`stage_life.json` 使用唯一临时文件 + `fsync` + `os.replace` 原子写入并保留 `.bak`，主文件损坏时自动隔离为 `.corrupt-<时间>` 并从备份恢复；重启后保留全部进度与待播里程碑。
+- **低频小演出与换班交接**：新增无边框置顶、不抢焦点（`WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW`）的 `StageLifeOverlay` 卡片，里程碑触发时播放约 5.2 秒徽章/彩屑/进度条小演出，支持卡片内「再播一次」与「收起」；经典↔舞台切换增加约 2.1 秒「换班完成」提示，快速启停会复核当前模式，不静默抢焦点、不重复弹出。经典桌宠不新增听歌律动等舞台功能。
+- **宿主接入与快照**：`StageLifeMixin` 在舞台启动/收尾时采集输入（Raw Input 失败时用 `GetLastInputInfo` 兜底，同键自动重复只计一次，鼠标移动按 40px 累计、点击/侧键/滚轮各计 1 次）并周期落盘（15 秒节流 + 启动/收尾/里程碑强制保存）；`stage_plugins.json` 附加只读 `life` 快照（活动状态、计数、已解锁数量、最近里程碑），旧前端/Rust 外壳自动忽略，无需重编外壳。
+- **测试**：新增 `tests/test_v139_stage_life.py` 17 项（假时钟状态机、暂停冻结、里程碑一次解锁/待播/送达/重播、跨阈值队列、全屏/游戏/安静/省电延后、原子保存与备份恢复、输入去重/鼠标累计、宿主契约与小演出 smoke）；相关文档/版本/阶段定向测试 120 项通过；全量 pytest **502 passed, 5 subtests passed**；Node 测试 **20/20**；异常静默审计关键链路通过；双版 EXE `--selftest` 均 **59/59 PASS**；隔离数据目录启动 YB 版实测自动拉起内嵌 Tauri 舞台外壳并写出 `stage_plugins.json.life` 与 `stage_life.json`，无 `soft_error.log`。
+- **本地预演范围**：本轮只改 Python 宿主侧与文档，未改 Rust 外壳/前端 dist、未重编外壳、未上传 GitHub；本地双版 EXE：`YIERBUBU.exe` 147,490,367 B / SHA256 `bd04fa5da4e7ae1966ce65698538c426f487e14612f3038b0d691d2684f6ed32`、`布布一二桌宠_v1.39.0.exe` 147,494,420 B / SHA256 `b0b315f9027ac44eb4a5eb20d25b782a26e3e0b81904b91af1d0304cd4a47d69`，备份轮换为 `src_v1.39.0`、`src_v1.38.0`。
+
+## v1.38.0（2026-12-22）
+
+### 底座收口：舞台桥接协议、安全拆分、输入复位与配置备份恢复（本地预演版）
+
+- **版本化舞台桥接协议**：新增 `pet_stage_bridge.py`，集中管理 `stage_command.json` / `stage_ui.json` / `stage_plugins.json` / `stage_plugin_command.json` 的原子读写（唯一临时文件 + `fsync` + `os.replace`）、字段白名单校验与损坏命令清理；`stage_plugins.json` 附加 `schemaVersion: 1` / `updatedAt`，旧 Rust 外壳与前端 dist 读取时自动忽略未知字段，无需重编外壳。插件启用命令增加 900 ms 宿主兜底关闭舞台，防止前端或外壳异常时停留在舞台。
+- **`pet_window.py` 安全拆分**：将舞台命令/快照/插件菜单、舞台启停收尾、经典点歌听歌同步与模式切换封装迁入 `StageBridgeMixin`（`pet_window.py` 约 443 KB → 430 KB，方法名与调用点不变）；输入复位在进入/离开舞台、暂停键鼠、关闭经典键鼠时统一执行，收尾清理未消费的待打开设置标记。
+- **配置状态备份与损坏恢复**：每次成功保存前把上一代正常配置原子写入 `config.json.bak`；主配置损坏时优先从备份恢复，并把损坏原件改名为 `config.json.corrupt-<时间>` 保留；没有可用备份时维持原只读策略，绝不覆盖原件。首次创建配置也会生成备份。
+- **测试**：新增 `tests/test_v138_base_consolidation.py` 10 项（桥接快照/命令白名单/原子写入、UI 字段保留、插件启用兜底关舞台、暂停与经典切换输入复位、舞台收尾复位、配置备份恢复/无备份只读、拆分契约）；修正 `test_v137_stage_upstream.py` 对动作结束后像素差的误判（道具像素已归零、待机呼吸仍会造成相对旧基线的差异）；同步版本断言与 `.bak` 相关用例。
+- **测试**：全量 pytest **485 passed, 5 subtests passed**；Node 测试 20/20；异常静默审计通过；修正自检中 GIF 循环回到同帧导致的偶发误判（改为断言过程中出现过其他帧）。
+- **本地预演范围**：本轮仅修改 Python 侧并完成本地测试与双版本构建，未改动 Rust/前端、未重编 Tauri 外壳、未上传 GitHub；`YIERBUBU.exe` 147,458,573 B、`布布一二桌宠_v1.38.0.exe` 147,463,374 B，双版 `--selftest` 均 **59/59 PASS**，详见 `docs/最终检查.md`。
+
 ## v1.37.3（2026-12-22）
 
 ### 键鼠舞台菜单补齐：插件子菜单 + 关于页 + 花朝赞赏码 + 经典点歌识别
