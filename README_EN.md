@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · **English**
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1400" alt="NoNo & Yier Desktop Pet v1.40.0" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1782" alt="NoNo & Yier Desktop Pet v1.78.2" width="100%">
 
 <h1>NoNo ♥ Yier Desktop Pet</h1>
 
@@ -15,7 +15,7 @@ Yier and Bubu will nuzzle your mouse, type along with your keyboard, and quietly
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-Current version **v1.40.0** · Dec 22, 2026
+Current version **v1.78.2** · Dec 31, 2026
 
 ### [⬇ Download YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -144,11 +144,11 @@ Milk tea, face rubs, stretches, slacking off, and naps — with automatic modes 
 <tr>
 <td valign="top">
 <h3>🔌 Plugins & Mini Games</h3>
-Weather, schedule, reminders, lunar calendar, trending topics, music requests, tarot, horoscope, and more — plus an arcade with six mini games: billiards, rock-paper-scissors, number guessing, partner jump, expression memory, and dessert stacking. Every game has difficulty levels and full keyboard play (arrow keys to aim, space to confirm, 1-2-3 for rock-paper-scissors).
+17 built-in plugins: Weather, Clock, Work Countdown, Reminder, Music Requests, Daily Quote, Daily News, System Status, To-Do, Daily Fortune, Random Choice, Tarot, Horoscope, Sticky Notes, Screenshot, Translate, and Clipboard. The Keyboard Stage can open and use every plugin directly; plugin cards support three switchable themes — Translucent Glass Capsule / Anti-Gravity Frosted Glass / Warm White Card — plus free dragging with remembered positions. The arcade includes six mini games with difficulty levels and full keyboard play.
 </td>
 <td valign="top">
 <h3>🎨 Themes & Custom Assets</h3>
-Switch interface themes live without restarting. Drop your own stickers and illustrations into the asset library at any time.
+Switch interface themes live without restarting; change plugin card themes from Settings or the card's “◐ Theme” button. Drop your own stickers and illustrations into the asset library at any time.
 </td>
 </tr>
 <tr>
@@ -175,7 +175,33 @@ Play music in NetEase Cloud Music, QQ Music, KuGou, Spotify (Apple Music / iTune
 - On the stage you no longer need to pick headphones first: with auto-groove enabled, even when the character's accessory is Off, detecting a supported player starts a temporary BearPods Max wear and sways to the beat; about 4 seconds after music stops the headphones are smoothly taken off without changing your saved accessory. If you did choose a permanent accessory model, that model is used and stays on.
 - Manual "🎧 Listen & Groove" is also temporary: turning it off takes the headphones off and never permanently rewrites the accessory to BearPods Max.
 - The stage headphone state machine animates putting on and taking off (EarPods ~3.4 s, over-ear ~1.85 s) and takes off before switching models; cheek rubs, stretching, makeup, fishing, naps and quitting take headphones off first. During Head-Stack a companion swats them off and they are put back on afterwards. Input state resets after lock, desktop switch and sleep/resume so keys never stick.
+- Real beat detection: Windows WASAPI loopback captures the audio currently playing (read-only and processed locally) to estimate BPM, beat phase and energy, so both the classic pet and the Keyboard Stage bob, sway and groove to the actual beat; when no beat data is available it falls back to gentle motion.
 - Accessory and groove can be toggled or recolored separately under Settings → Appearance & Interaction → Headphones & Music Groove; the stage settings page lets you choose a model and color per character (remembered separately for Yier and Bubu), or toggle "🎧 Listen & Groove" manually.
+
+## 🌟 Starlight: Firework Shows & Code Art
+
+- **Five full themed firework shows**: Starlight Overture, Sakura Snow Promise, Golden Splendor, Aurora Waltz and Neon Carnival — each with its own script, themed world, signature shells and finale. Also includes ordinary desktop fireworks, written-wish text fireworks and a desktop firework tube.
+- **Ten original WebGL code-art scenes**, including Heart Flow, Heartbeat, Atomic Orbits, Red Spider Lily, Christmas Wish Tree, Cherry Blossom Rain and Starlight Fireworks, with crafted petal materials, atmospheric depth layers, cinematic post-processing, live typing code panels, and click / Esc / right-click to close at any time.
+- **All fireworks now launch from the bottom-center of the screen**, never from the screen sides; reduced-motion gentle fireworks, dimming overlay, multi-monitor and DPI scaling are supported.
+- The duplicate scenes “Pink Bouquet”, “Stellar Rose” and “Ribbon Heart” have been removed to keep the menu clean.
+
+## 🧩 Stage Plugin Center & Translucent Glass Cards
+
+- **All plugins usable directly on the Keyboard Stage**: enabled plugins appear in a dedicated rounded frosted floating panel on the stage that can be dragged, scrolled with the mouse wheel and auto-resizes to fit the plugin count. Toggle plugins from Stage → Plugins, or click the “☰” button at the top-right of the panel to open a compact two-column “Stage Plugin Switch” panel — no need to jump back to the classic desktop pet.
+- **Translucent glass time capsule**: click “⌄ Collapse” and the panel folds into a right-side translucent glass time capsule showing live network time `HH:MM:SS` (NTP first, HTTP Date fallback), refreshed smoothly; click the capsule to expand the panel again. “×” closes every currently enabled plugin and returns to the capsule. Even with zero plugins enabled, the capsule remains an entry point for reopening the panel.
+- **Free positioning & three themes**: classic plugins are arranged vertically by default; enable “Free Move Plugins” to turn each into an independently draggable always-on-top card with remembered positions. The Keyboard Stage supports the same free move, reset and position persistence. Plugin cards offer three themes — Translucent Glass Capsule (default), Anti-Gravity Frosted Glass and Warm White Card — switchable from Settings or the “◐ Theme” button in the card title bar, applied instantly without freezing.
+- **Plugin UX upgrades**: Clipboard stores and copies plain original text only, strips UI metadata accidentally copied from chat selections, and offers a scrollable full-text preview below the history list; Tarot now uses Past / Present / Future tabs with complete card readings; To-Do adds priorities, editing, double-click completion, two-step clear confirmation and full-text preview; every plugin list and text box supports mouse-wheel scrolling, and title, weather and button clipping in narrow cards has been fixed.
+
+## 🤖 AI Coding Integration · Two-Character Collaboration
+
+- The Keyboard Stage supports Codex / Claude Code integration through a local loopback UDP event channel carrying anonymized action categories only (never chat or code content). Events trigger work-state actions such as thinking, focused typing, raising a paw, celebrating or frustration, with a live session bubble and pending-confirmation badge.
+- Two-character collaboration lets a partner enter the workstation, type side by side, think along during test runs, high-five or raise paws at the end, then quietly exit.
+- Stage Settings adds a UI language selector — Simplified Chinese / Traditional Chinese / English — applied live to the stage, context menu and settings window, synced both ways with the classic pet language setting.
+
+## 🎭 External Character Packs (.ybpack)
+
+- Import external `.ybpack` vector character packs via file picker or path; enabling a pack hands stage rendering to the pack, and one click restores the built-in Yier & Bubu.
+- Packs support custom menu actions, random and idle behaviour timelines, pointer click / hold / drag triggers, accessory switching, and entrance / exit transitions. Settings → Character Pack Management lets you inspect installed packs, enable, import or uninstall them.
 
 ## 🧸 Head-Stack Easter Egg (Keyboard Stage)
 
@@ -193,10 +219,10 @@ Aligned with the latest RedIce007/YIERBUBU commit: enable Stage Settings → Res
 
 ## 🧩 Stage Context Menu: Plugins · About · Tip Jar
 
-- The stage context menu now includes About and 🌷 Huazhao's Tip Jar pages, matching the classic window: version, available skin / plugin / hotkey stats, author and IP credits, project links, and the tip card image. These pages stay open on focus loss; use Back or Esc to return to the menu, then Esc again to dismiss it.
-- A new Plugins submenu lists every plugin with its on/off state. Enabling an inactive plugin from the stage closes the Keyboard Stage and returns to the classic desktop pet with that plugin loaded; disabling an active plugin keeps you on the stage.
-- The "Open all plugin settings in the classic pet" item returns to the classic window and opens the Plugins tab in Settings directly.
-- Playback from the classic song-request plugin is now forwarded to the stage music bridge: while a song plays in the classic pet, the stage recognizes it and grooves to the beat; pause/stop ends the groove, and an external player still takes priority when it is playing.
+- The stage context menu includes About and 🌷 Huazhao's Tip Jar pages matching the classic window: version, available skin / plugin / hotkey stats, author and IP credits, project links, and the tip card image. The tip page now sizes itself to fit without scrolling; these pages stay open on focus loss — use Back or Esc to return to the menu.
+- The Plugins submenu lists all 17 plugins with their on/off state: enabling a plugin from the stage adds its card to the Stage Plugin Panel immediately instead of switching back to the classic pet; disabling it removes the card and refreshes the snapshot. The submenu also provides Open / Collapse Stage Plugin Panel.
+- The first item in the stage main menu is always the Keyboard Stage toggle, and Stage Settings lets you switch the interface language (Simplified Chinese / Traditional Chinese / English).
+- Playback from the classic song-request plugin is forwarded to the stage music bridge: while a song plays in the classic pet, the stage recognizes it and grooves to the beat; pause/stop ends the groove, and an external player still takes priority when it is playing.
 
 ## 🎹 Keyboard & Mouse Makeovers
 
@@ -233,13 +259,13 @@ Choose **Classic / Keyboard Stage / Off** under Settings → Appearance → "Key
 
 ## 🌌 Keyboard Stage
 
-The Keyboard Stage is a full-size keyboard sitting on your desktop with three-dimensional Yier and Bubu: every key you press plays out on stage in real time, and mouse movement, clicks, the wheel and side buttons all respond too.
+The Keyboard Stage is a full-size keyboard sitting on your desktop with three-dimensional Yier and Bubu: every key you press plays out on stage in real time, and mouse movement, clicks, the wheel and side buttons all respond too. Every key press, click and wheel tick also has a corresponding visual reaction.
 
 <table>
 <tr>
 <td width="50%" valign="top">
 <h3>⌨️ 16 Keyboard Styles</h3>
-Classic Solid, Crystal Clear, Neon Side-Glow, Neon Pink-Purple, Neon Cyan-Blue, Sakura Jelly, Midnight Metal, Retro Gray, Minimal White, Milk Tea, Ocean Ice, Matcha Latte, Grape Soda, Strawberry Milk, Sunset Peach, Black Gold. Five layouts (60 / 87 / 98 / 104 / 108) and a keys-mouse reversal toggle for facing the pet; the switch applies instantly.
+Classic Solid, Crystal Clear, Neon Side-Glow, Neon Pink-Purple, Neon Cyan-Blue, Sakura Jelly, Midnight Metal, Retro Gray, Minimal White, Milk Tea, Ocean Ice, Matcha Latte, Grape Soda, Strawberry Milk, Sunset Peach, Black Gold. Six layouts (60 / 63 / 87 / 98 / 104 / 108) and a keys-mouse reversal toggle for facing the pet; the switch applies instantly.
 </td>
 <td width="50%" valign="top">
 <h3>🖱 8 Mouse Finishes × 14 Tones</h3>
@@ -265,7 +291,7 @@ Yier/Bubu's eyes and head drift gently toward the system cursor (unit-circle cla
 </td>
 <td valign="top">
 <h3>🖼 Crop & Zoom Usage</h3>
-Stage settings → Keyboard: Display mode "Tile" (keeps both characters in frame) or "Fill" (cropped framing); Crop X and Crop Y (0–100% each) set the framing focus, and Picture zoom (100%–250%) applies to both modes. Overall stage size is adjusted on the Stage tab (20%–150%): fixed presets, the slider and the exact number box stay in sync. Keyboard layouts (60 / 87 / 98 / 104 / 108) and the keys-mouse reversal toggle live on the Stage tab too.
+Stage settings → Keyboard: Display mode "Tile" (keeps both characters in frame) or "Fill" (cropped framing); Crop X and Crop Y (0–100% each) set the framing focus, and Picture zoom (100%–250%) applies to both modes. Overall stage size is adjusted on the Stage tab (20%–150%): fixed presets, the slider and the exact number box stay in sync. Keyboard layouts (60 / 63 / 87 / 98 / 104 / 108) and the keys-mouse reversal toggle live on the Stage tab too.
 </td>
 </tr>
 <tr>
@@ -329,7 +355,7 @@ Quitting plays the full "kick off work" exit animation before the pet actually l
 | Item | Details |
 |---|---|
 | Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| Current version | v1.40.0 |
+| Current version | v1.78.2 |
 | OS | Windows 10 / 11 (64-bit) |
 | Installation | None — just double-click to run |
 | Data location | `%APPDATA%\BubuYier` — assets and config are directly editable |
@@ -370,7 +396,7 @@ Make sure "Click-through" is off. When enabled, mouse events pass straight to th
 v1.23.1 fixes the blank About page and modal lock-up. If you still hit it, end any leftover process and reopen.
 
 **Colors didn't change after switching skins?**  
-Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.40.0.
+Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.78.2.
 
 **Can I use my own images?**  
 Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF files into `表情包库/静态`, `表情包库/动态`, or `插画库`, then click "Refresh Asset Library".
@@ -391,7 +417,7 @@ Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF f
 
 ## 🙏 Upstream Credits & License
 
-- Parts of the Keyboard Stage — vector characters, keyboard, mouse, accessories, Head-Stack and render cadence — are adapted from **RedIce007/YIERBUBU** (<https://github.com/RedIce007/YIERBUBU>) under the **MIT License** (Copyright (c) 2026 RedIce007). Ported files were adapted to this fork's signatures and state bridge; see `THIRD_PARTY_LICENSES.md` for full notices.
+- Parts of the Keyboard Stage — vector characters, keyboard, mouse, accessories, Head-Stack, team performances, AI coding integration and the external character-pack runtime — are adapted from **RedIce007/YIERBUBU** (<https://github.com/RedIce007/YIERBUBU>) under the **MIT License** (Copyright (c) 2026 RedIce007). This project has synced and adapted its v0.3.0 entrance / team show / vector exit and character-pack capabilities, with fork-specific signatures and state bridges; see `THIRD_PARTY_LICENSES.md` for full notices.
 - This project as a whole is licensed under **GNU GPL v3.0**; see `LICENSE`.
 
 <p align="right"><a href="#readme-top">↑ Back to top</a></p>

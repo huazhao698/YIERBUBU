@@ -48,3 +48,32 @@ SOFTWARE.
 
 - 项目地址：https://github.com/bubuyier520/yierbubu-releases
 - 使用方式：仅参考 Windows 安装包与分发说明的组织方式；该仓库不含源码，本项目未复制其安装包或资源。
+
+## ChloeeAnn/particle-spider-lily（v1.47.0 · 彼岸花开）
+
+- 项目地址：https://github.com/ChloeeAnn/particle-spider-lily
+- 使用方式：`redice_web/public/fx/lily.html` 改编自其单文件 Canvas 2D 粒子彼岸花页面，仅隐藏控制面板、调整初始生长进度与画面缩放以适配独立画境窗口；许可证副本随包放在 `redice_web/public/fx/lily.LICENSE.txt`。
+- 许可：MIT License，Copyright (c) 2026 XiaoMa Ann。
+
+## idsmile812-design/particle-christmas-tree（v1.47.0 · 星愿圣诞树）
+
+- 项目地址：https://github.com/idsmile812-design/particle-christmas-tree
+- 使用方式：`redice_web/public/fx/tree/` 内置 LumièreTree 3D 粒子圣诞树工坊，新增 `embed.css` 并在 `index.html` 引入以隐藏界面控件，由独立画境窗口以樱花粉金主题展示；仓库 `LICENSE` 与 `README.md` 原样保留在该目录。
+- 许可：MIT License，Copyright (c) 2026 LumièreTree Contributors。
+
+## Three.js 0.180.0（v1.47.0 · 代码画境渲染）
+
+- 项目地址：https://github.com/mrdoob/three.js
+- 使用方式：`redice_web` 引入 `three`、`EffectComposer`、`RenderPass`、`UnrealBloomPass`、`OutputPass` 用于心海流光、怦然心动、蓝玫瑰、粉黛花束、星轨原子、樱花星雨、星河焰火七款原创 WebGL 场景。
+- 许可：MIT License，Copyright © 2010-2025 three.js authors。
+
+## Python 运行时依赖（v1.55.0 补全）
+
+以下依赖随 YB 测试版 EXE 打包或由源码环境直接调用；版本以本机打包环境实测元数据为准。
+
+- **numpy 2.5.3**：BSD-3-Clause，Copyright (c) 2005-2025, NumPy Developers。用于听歌节拍 FFT、矢量姿态与粒子计算。
+- **Pillow 12.3.0**：HPND License（Historical Permission Notice and Disclaimer），Copyright (c) 2010-2025 by Jeffrey A. Clark and contributors。用于头像、托盘图标与经典画布位图绘制。
+- **soundcard 0.4.6**：BSD-3-Clause，Copyright (c) 2016 Bastian Bechtold。用于 v1.53.0 听歌律动的 WASAPI 系统回环采集。
+- **winsdk 1.0.0b10**：MIT License，Copyright (c) 2018-2025 PyWinRT contributors。用于读取系统媒体会话（听歌桥）。
+- **yt-dlp 2026.11.23**：Unlicense（公有领域奉献），Copyright (c) 2006-2025 yt-dlp contributors。用于点歌/视频链接解析。
+- **PyInstaller 6.22.2**：GPL-2.0-or-later，附带“打包其他程序不受 GPL 传染”的特别例外条款（见其 `COPYING.txt`）；仅作为构建期打包工具，不改变本项目整体 GPL-3.0 许可。
