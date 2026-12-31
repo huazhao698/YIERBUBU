@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · **English**
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1782" alt="NoNo & Yier Desktop Pet v1.78.2" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1783" alt="NoNo & Yier Desktop Pet v1.78.3" width="100%">
 
 <h1>NoNo ♥ Yier Desktop Pet</h1>
 
@@ -15,7 +15,7 @@ Yier and Bubu will nuzzle your mouse, type along with your keyboard, and quietly
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-Current version **v1.78.2** · Dec 31, 2026
+Current version **v1.78.3** · Dec 31, 2026
 
 ### [⬇ Download YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -354,15 +354,19 @@ Quitting plays the full "kick off work" exit animation before the pet actually l
 
 | Item | Details |
 |---|---|
-| Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| Current version | v1.78.2 |
+| Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) (**YB Share Edition**) |
+| Current version | v1.78.3 |
 | OS | Windows 10 / 11 (64-bit) |
 | Installation | None — just double-click to run |
-| Data location | `%APPDATA%\BubuYier` — assets and config are directly editable |
+| Updates | Only the YB Share Edition checks GitHub Releases for updates |
+| Data location | `%APPDATA%\NoNoYier` — assets and config are directly editable |
+| Edition icon | Seaside illustration of Yier making a peace sign and Bubu laughing under a seagull (`nono.ico`) |
 
+- **Edition distinction**: `YIERBUBU.exe` in this repository is the **YB Share Edition** only. The **Local Source Edition** (`布布一二桌宠`) is built and maintained locally from source, is never uploaded to this repository, and does not use the GitHub update channel.
+- **Different icons and data folders**: the YB Share Edition uses the seaside illustration icon and `%APPDATA%\NoNoYier`; the Local Source Edition uses the sleeping-bed illustration icon (`local.ico`) and stores data in its local project `data` folder (portable data name `BubuYier`). Both editions can run side by side without overwriting each other.
 - **Single-file EXE**: assets, plugins, and the stage shell are all bundled; no Python environment required.
 - **Ready out of the box**: the local asset library is created on first launch; changing assets never requires unpacking the EXE.
-- **Start fresh anytime**: quit the pet and delete `%APPDATA%\BubuYier` to reset everything.
+- **Start fresh anytime**: quit the pet and delete `%APPDATA%\NoNoYier` to reset everything.
 - **Newbie-friendly**: after launching, check the system tray area in the lower-right corner for its icon.
 
 <p align="right"><a href="#readme-top">↑ Back to top</a></p>
@@ -398,6 +402,10 @@ v1.23.1 fixes the blank About page and modal lock-up. If you still hit it, end a
 **Colors didn't change after switching skins?**  
 Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.78.2.
 
+**What is the difference between the Local Source Edition and the YB Share Edition?**  
+- The **YB Share Edition** is the `YIERBUBU.exe` published in this repository: single file, seaside illustration icon (`nono.ico`), data in `%APPDATA%\NoNoYier`, and it checks GitHub Releases for updates.
+- The **Local Source Edition** (`布布一二桌宠`) is built and maintained only locally: it is not uploaded to this repository and never checks or downloads GitHub updates; it uses the sleeping-bed illustration icon (`local.ico`) and stores data in its local project `data` folder (portable data name `BubuYier`).
+
 **Can I use my own images?**  
 Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF files into `表情包库/静态`, `表情包库/动态`, or `插画库`, then click "Refresh Asset Library".
 
@@ -409,7 +417,7 @@ Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF f
 
 - The YB share edition is a **local, offline program** — it never uploads chats, assets, configuration, or any personal data.
 - AI chat requires your own API key; the key is stored only in your local configuration.
-- The asset library is read entirely locally; delete `%APPDATA%\BubuYier` to erase all local data.
+- The asset library is read entirely locally; delete `%APPDATA%\NoNoYier` to erase all local data.
 
 <p align="right"><a href="#readme-top">↑ Back to top</a></p>
 

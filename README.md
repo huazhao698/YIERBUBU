@@ -4,7 +4,7 @@
 
 **简体中文** · [English](README_EN.md)
 
-<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1782" alt="NoNo哥♥一二姐桌面宠物 v1.78.2" width="100%">
+<img src="https://raw.githubusercontent.com/huazhao698/YIERBUBU/main/assets/readme_banner.png?v=1783" alt="NoNo哥♥一二姐桌面宠物 v1.78.3" width="100%">
 
 <h1>NoNo哥 ♥ 一二姐 桌面宠物</h1>
 
@@ -15,7 +15,7 @@
 
 <a href="https://github.com/huazhao698/YIERBUBU/releases/latest"><img src="https://img.shields.io/github/v/release/huazhao698/YIERBUBU?style=flat-square&label=release&color=C2667F" alt="Release"></a> <a href="https://github.com/huazhao698/YIERBUBU/releases"><img src="https://img.shields.io/github/downloads/huazhao698/YIERBUBU/total?style=flat-square&label=downloads&color=C98660" alt="Downloads"></a> <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F6FB0?style=flat-square&logo=windows&logoColor=white" alt="Windows"> <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-4C8C4A?style=flat-square" alt="GPL-3.0"></a> <img src="https://img.shields.io/badge/single%20file-EXE-8B5E3C?style=flat-square" alt="Single EXE">
 
-当前版本 **v1.78.2** · 2026-12-31
+当前版本 **v1.78.3** · 2026-12-31
 
 ### [⬇ 立即下载 YIERBUBU.exe](https://github.com/huazhao698/YIERBUBU/releases/latest)
 
@@ -354,15 +354,19 @@
 
 | 项目 | 说明 |
 |---|---|
-| 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
-| 当前版本 | v1.78.2 |
+| 下载文件 | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe)（**YB 分享版**） |
+| 当前版本 | v1.78.3 |
 | 系统 | Windows 10 / 11（64 位） |
 | 安装 | 无需安装，双击运行 |
-| 数据位置 | `%APPDATA%\BubuYier`，素材与配置都可直接编辑 |
+| 更新方式 | 仅 YB 分享版通过 GitHub Releases 检查更新 |
+| 数据位置 | `%APPDATA%\NoNoYier`，素材与配置都可直接编辑 |
+| 版本图标 | 海边「一二比耶 + 布布大笑 + 海鸥」插画（`nono.ico`） |
 
+- **版本区分**：仓库发布的 `YIERBUBU.exe` 只是 **YB 分享版**；**本地源码版**（`布布一二桌宠`）仅在本地源码目录单独构建与维护，不会上传到本仓库，也不使用 GitHub 更新通道。
+- **图标与数据目录不同**：YB 分享版使用海边插画图标与 `%APPDATA%\NoNoYier`；本地源码版使用睡床插画图标（`local.ico`），数据保存在本地项目的 `data` 目录（便携数据名 `BubuYier`）。两版可同时运行，互不覆盖。
 - **单文件 EXE**：素材、插件和舞台壳都打包在里面，不依赖 Python 环境。
 - **下载即用**：首次启动会自动生成本地素材库，换素材不用拆 EXE。
-- **随时重来**：退出桌宠后删除 `%APPDATA%\BubuYier` 即可恢复干净状态。
+- **随时重来**：退出桌宠后删除 `%APPDATA%\NoNoYier` 即可恢复干净状态。
 - **对新手友好**：双击后把鼠标放到右下角托盘区域，就能看到它的小图标。
 
 <p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
@@ -398,6 +402,10 @@ v1.23.1 已修复关于页空白和模态卡死问题；如果仍遇到，结束
 **皮肤切换后没变化？**  
 v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三种样式，说明运行的是旧版外壳（界面内嵌在程序里），更新到 v1.78.2 即可。
 
+**本地源码版和 YB 分享版有什么区别？**  
+- **YB 分享版**就是本仓库发布的 `YIERBUBU.exe`：单文件、使用海边插画图标（`nono.ico`）、数据在 `%APPDATA%\NoNoYier`，可以依据 GitHub Releases 检查更新。
+- **本地源码版**（`布布一二桌宠`）只在本地源码目录生成和维护，不上传仓库、不检查/下载 GitHub 更新；使用睡床插画图标（`local.ico`），数据保存在本地项目的 `data` 目录（便携数据名 `BubuYier`）。
+
 **素材想换成自己的图？**  
 右键菜单 → 素材库 → 打开素材库文件夹；按 `表情包库/静态`、`表情包库/动态`、`插画库` 分类放入 PNG/GIF，再点「刷新素材库」。
 
@@ -409,7 +417,7 @@ v1.21.8 起已支持实时换肤；如果键盘/鼠标列表仍只有旧的三�
 
 - YB 分享版是**本地单机程序**，不上传聊天记录、素材、配置或任何个人数据。
 - AI 聊天需要你自己填写 API Key；Key 只保存在本机配置中。
-- 素材库完全本地读取；删除 `%APPDATA%\BubuYier` 即清除全部本地数据。
+- 素材库完全本地读取；删除 `%APPDATA%\NoNoYier` 即清除全部本地数据。
 
 <p align="right"><a href="#readme-top">↑ 回到顶部</a></p>
 
