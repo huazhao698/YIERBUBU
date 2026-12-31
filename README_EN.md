@@ -212,7 +212,7 @@ Head-stack has moved out of the classic window and into the Keyboard Stage as a 
 
 ## ☕ Rest Reminder (Keyboard Stage)
 
-Aligned with the latest RedIce007/YIERBUBU commit: enable Stage Settings → Rest Reminder and every 20 / 30 / 45 / 60 / 90 minutes (default 30) Yier or Bubu rubs their cheeks as a reminder, then shows a cloud "Time to rest" button after 3 seconds; clicking it (or letting it time out) makes the pet stretch before getting back to work.
+Enable Stage Settings → Rest Reminder and every 20 / 30 / 45 / 60 / 90 minutes (default 30) Yier or Bubu rubs their cheeks as a reminder, then shows a cloud "Time to rest" button after 3 seconds; clicking it (or letting it time out) makes the pet stretch before getting back to work.
 
 - Choose "Skip fishing/phone" (the timer restarts when the pet starts fishing or using its phone) or "Fixed interval".
 - Game mode, character handoff and manual interactions delay the reminder; disabling it leaves other idle actions and interactions untouched, and changes from the settings window sync to the stage live.
@@ -354,16 +354,14 @@ Quitting plays the full "kick off work" exit animation before the pet actually l
 
 | Item | Details |
 |---|---|
-| Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) (**YB Share Edition**) |
+| Download | [`YIERBUBU.exe`](https://github.com/huazhao698/YIERBUBU/releases/latest/download/YIERBUBU.exe) |
 | Current version | v1.78.3 |
 | OS | Windows 10 / 11 (64-bit) |
 | Installation | None — just double-click to run |
-| Updates | Only the YB Share Edition checks GitHub Releases for updates |
+| Updates | Checks GitHub Releases for updates |
 | Data location | `%APPDATA%\NoNoYier` — assets and config are directly editable |
-| Edition icon | Seaside illustration of Yier making a peace sign and Bubu laughing under a seagull (`nono.ico`) |
+| Icon | Seaside illustration of Yier making a peace sign and Bubu laughing under a seagull (`nono.ico`) |
 
-- **Edition distinction**: `YIERBUBU.exe` in this repository is the **YB Share Edition** only. The **Local Source Edition** (`布布一二桌宠`) is built and maintained locally from source, is never uploaded to this repository, and does not use the GitHub update channel.
-- **Different icons and data folders**: the YB Share Edition uses the seaside illustration icon and `%APPDATA%\NoNoYier`; the Local Source Edition uses the sleeping-bed illustration icon (`local.ico`) and stores data in its local project `data` folder (portable data name `BubuYier`). Both editions can run side by side without overwriting each other.
 - **Single-file EXE**: assets, plugins, and the stage shell are all bundled; no Python environment required.
 - **Ready out of the box**: the local asset library is created on first launch; changing assets never requires unpacking the EXE.
 - **Start fresh anytime**: quit the pet and delete `%APPDATA%\NoNoYier` to reset everything.
@@ -402,10 +400,6 @@ v1.23.1 fixes the blank About page and modal lock-up. If you still hit it, end a
 **Colors didn't change after switching skins?**  
 Live skin switching has been supported since v1.21.8. If the keyboard/mouse list still shows only the old three styles, you are running an older stage shell (the UI is embedded in the binary) — update to v1.78.2.
 
-**What is the difference between the Local Source Edition and the YB Share Edition?**  
-- The **YB Share Edition** is the `YIERBUBU.exe` published in this repository: single file, seaside illustration icon (`nono.ico`), data in `%APPDATA%\NoNoYier`, and it checks GitHub Releases for updates.
-- The **Local Source Edition** (`布布一二桌宠`) is built and maintained only locally: it is not uploaded to this repository and never checks or downloads GitHub updates; it uses the sleeping-bed illustration icon (`local.ico`) and stores data in its local project `data` folder (portable data name `BubuYier`).
-
 **Can I use my own images?**  
 Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF files into `表情包库/静态`, `表情包库/动态`, or `插画库`, then click "Refresh Asset Library".
 
@@ -415,7 +409,7 @@ Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF f
 
 ## 🔒 Data & Privacy
 
-- The YB share edition is a **local, offline program** — it never uploads chats, assets, configuration, or any personal data.
+- This program is a **local, offline program** — it never uploads chats, assets, configuration, or any personal data.
 - AI chat requires your own API key; the key is stored only in your local configuration.
 - The asset library is read entirely locally; delete `%APPDATA%\NoNoYier` to erase all local data.
 
@@ -423,9 +417,9 @@ Right-click menu → Asset Library → Open Asset Library Folder. Drop PNG/GIF f
 
 ---
 
-## 🙏 Upstream Credits & License
+## 🙏 Credits & License
 
-- Parts of the Keyboard Stage — vector characters, keyboard, mouse, accessories, Head-Stack, team performances, AI coding integration and the external character-pack runtime — are adapted from **RedIce007/YIERBUBU** (<https://github.com/RedIce007/YIERBUBU>) under the **MIT License** (Copyright (c) 2026 RedIce007). This project has synced and adapted its v0.3.0 entrance / team show / vector exit and character-pack capabilities, with fork-specific signatures and state bridges; see `THIRD_PARTY_LICENSES.md` for full notices.
+- Thanks to **RedIce007/YIERBUBU** for open-source inspiration and partial implementation reference (**MIT License**, Copyright (c) 2026 RedIce007); see `THIRD_PARTY_LICENSES.md` for full notices.
 - This project as a whole is licensed under **GNU GPL v3.0**; see `LICENSE`.
 
 <p align="right"><a href="#readme-top">↑ Back to top</a></p>
